@@ -1,0 +1,98 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Layout 1 · Journal</title><meta name="description" content="Journal layout specimen with built-in light and dark themes."><script>(function(){try{var q=location.search.match(/theme=(light|dark)/),t=q?q[1]:localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch(e){}})()</script>
+<style>:root{color-scheme:light dark;--head:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;--body:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;--mono:"SF Mono",ui-monospace,Menlo,Consolas,monospace;--r:14px;--sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Helvetica,Arial,sans-serif;--bg:#f6f4ef;--surface:#fffefb;--ink:#211d18;--muted:#8c8578;--line:#e4e0d6;--accent:#b2543a;--ok:#2f8a4e;--sidebar:#f1efe8;--bodyc:#4c473e;--faint:#b3ac9d;--line2:#d7d2c5;--hover:#eceae1;--soft:#f3e6e0}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#15130f;--surface:#1a1713;--ink:#f0ebe1;--muted:#8f887a;--line:#2a2620;--accent:#e08a6f;--ok:#5ec47e;--sidebar:#141109;--bodyc:#c4bdae;--faint:#5d564a;--line2:#372f26;--hover:#201c16;--soft:#2a1b15}}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark;--bg:#15130f;--surface:#1a1713;--ink:#f0ebe1;--muted:#8f887a;--line:#2a2620;--accent:#e08a6f;--ok:#5ec47e;--sidebar:#141109;--bodyc:#c4bdae;--faint:#5d564a;--line2:#372f26;--hover:#201c16;--soft:#2a1b15}
+*{box-sizing:border-box;margin:0}html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font:16px/1.65 var(--body);-webkit-font-smoothing:antialiased}
+a{color:var(--accent)}code,pre,.mono{font-family:var(--mono)}
+h1,h2,h3{font-family:var(--head);line-height:1.15}
+p+p{margin-top:.8em}
+code{font-size:.86em;background:color-mix(in srgb,var(--ink) 8%,transparent);padding:.1em .35em;border-radius:4px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
+.stat b{display:block;font:700 1.5rem/1.15 var(--head);color:var(--accent)}.stat span{display:block;color:var(--muted);font-size:.88rem;line-height:1.4}
+.stats,.steps,.tw,pre,.callout,.check{margin-top:16px;clear:both}
+.steps{list-style:none;padding:0;display:grid;gap:10px;counter-reset:s}
+.steps li{counter-increment:s;display:flex;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px}
+.steps li::before{content:counter(s);flex:none;width:26px;height:26px;border-radius:50%;background:var(--accent);color:var(--bg);display:grid;place-items:center;font:700 .8rem var(--mono)}
+.steps b{display:block}.steps span{color:var(--muted);font-size:.9rem}
+.tw{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:.92rem}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:600 .7rem var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+pre{background:color-mix(in srgb,var(--ink) 7%,var(--surface));padding:14px 16px;border-radius:var(--r);overflow:auto;font-size:.84rem;line-height:1.6}pre code{background:none;padding:0}
+.callout{border-left:3px solid var(--accent);background:var(--surface);padding:12px 16px;border-radius:0 var(--r) var(--r) 0}
+.check{list-style:none;padding:0;display:grid;gap:8px}.check li{display:flex;gap:10px}.check li::before{content:"✓";color:var(--ok);font-weight:700}
+.eyebrow{font:600 .72rem var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+.btn{display:inline-block;background:var(--accent);color:var(--bg);font:600 .9rem var(--body);padding:10px 18px;border-radius:var(--r);border:0;cursor:pointer;text-decoration:none}
+.btn.ghost{background:none;color:var(--ink);border:1px solid var(--line)}
+.tgl{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:999px;width:36px;height:36px;cursor:pointer;font-size:1rem;line-height:1}
+.tgl:focus-visible,.btn:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.spec{position:fixed;right:12px;bottom:12px;z-index:99;background:var(--surface);color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font:600 .7rem var(--mono);text-decoration:none;opacity:.9}
+.spec:hover{color:var(--accent)}@media(max-width:600px){.spec{font-size:.6rem;padding:3px 8px;opacity:.7}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+body{font-size:19px;line-height:1.72;color:var(--bodyc);transition:background .25s,color .25s}
+a{text-decoration:none}strong{color:var(--ink)}em{font-style:italic;color:var(--ink)}::selection{background:var(--soft)}
+.app{display:grid;grid-template-columns:248px minmax(0,1fr)}
+.sb{position:sticky;top:0;height:100vh;background:var(--sidebar);border-right:1px solid var(--line);display:flex;flex-direction:column;overflow:hidden}
+.sb-head{padding:22px 20px 14px;border-bottom:1px solid var(--line)}.sb-head .k{font:10.5px var(--mono);letter-spacing:2px;text-transform:uppercase;color:var(--muted)}.sb-head .nm{font-weight:700;color:var(--ink);font-size:19px;line-height:1.1;margin-top:6px;letter-spacing:-.2px}
+.sb-read{padding:14px 20px 10px;font-family:var(--sans)}.sb-read .row{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);margin-bottom:7px;letter-spacing:.3px}
+.track{height:4px;background:var(--line2);border-radius:99px;overflow:hidden}.track b{display:block;height:100%;width:0;background:var(--accent);border-radius:99px;transition:width .2s}
+.sb-nav{flex:1;overflow-y:auto;padding:6px 12px 12px;font-family:var(--sans)}
+.sb-nav a{display:flex;gap:11px;align-items:baseline;padding:7px 10px;border-radius:9px;color:var(--bodyc);font-size:14px;line-height:1.3;transition:background .12s,color .12s}.sb-nav a .no{font:600 11px var(--mono);color:var(--faint);flex:none;width:18px}
+.sb-nav a:hover{background:var(--hover);color:var(--ink)}.sb-nav a.active{background:var(--surface);color:var(--ink);font-weight:600;box-shadow:inset 2px 0 0 var(--accent)}.sb-nav a.active .no{color:var(--accent)}
+.sb-foot{border-top:1px solid var(--line);padding:12px 16px;display:flex;align-items:center;justify-content:space-between;font-family:var(--sans)}.sb-foot .lbl{font-size:12px;color:var(--muted)}
+.switch{position:relative;width:52px;height:28px;border-radius:99px;background:var(--line2);border:none;cursor:pointer;padding:0;transition:background .2s}
+.switch::before{content:"☀";position:absolute;top:2px;left:2px;width:24px;height:24px;border-radius:50%;background:var(--surface);display:grid;place-items:center;font-size:12px;transition:transform .22s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+html[data-theme=dark] .switch::before{content:"☾";transform:translateX(24px)}
+.topbar{display:none;position:sticky;top:0;z-index:30;background:var(--bg);border-bottom:1px solid var(--line);align-items:center;gap:12px;padding:10px 16px;font-family:var(--sans)}
+.topbar button{background:var(--surface);border:1px solid var(--line2);border-radius:9px;width:40px;height:40px;cursor:pointer;color:var(--ink);font-size:18px}.topbar .nm{font-weight:700;color:var(--ink)}
+.scrim{display:none}
+main{display:flex;justify-content:center}article{width:100%;max-width:860px;padding:0 32px 120px}
+.hero{padding:72px 0 10px}.kicker{font:700 12.5px var(--sans);letter-spacing:2.5px;text-transform:uppercase;color:var(--accent)}
+h1{font-size:clamp(38px,5.4vw,58px);line-height:1.04;letter-spacing:-1.2px;color:var(--ink);margin:16px 0 18px;font-weight:700}.standfirst{font-size:23px;line-height:1.5}
+.byline{font:13px var(--sans);color:var(--muted);margin:22px 0;padding:14px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);display:flex;gap:18px;flex-wrap:wrap}.byline b{color:var(--ink)}
+.chapter{padding:40px 0 0;scroll-margin-top:20px}.cn{font:12px var(--mono);letter-spacing:1.5px;color:var(--accent);text-transform:uppercase}
+h2{font-size:clamp(28px,4vw,38px);line-height:1.12;letter-spacing:-.5px;color:var(--ink);margin:8px 0 18px;font-weight:700}p{margin:0 0 20px}p+p{margin-top:0}
+.pullquote{font-size:27px;line-height:1.35;color:var(--ink);font-style:italic;border-left:3px solid var(--accent);padding:6px 0 6px 24px;margin:34px 0}
+.stats{grid-template-columns:repeat(3,1fr);gap:16px;margin:26px 0;font-family:var(--sans)}.stat{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.stat b{font:700 28px/1.1 var(--head);color:var(--accent)}.stat span{margin-top:4px;font-size:15.5px;line-height:1.55;color:var(--bodyc)}
+.steps{margin:26px 0;font-family:var(--sans)}.steps li{background:var(--surface);border-radius:14px;padding:14px 18px;font-size:15.5px}.steps li::before{border-radius:6px;font-family:var(--mono)}.steps b{color:var(--ink)}
+.callout{margin:28px 0;padding:18px 22px;background:var(--surface);border:1px solid var(--line);border-radius:14px;font:16px/1.6 var(--sans);color:var(--bodyc)}.callout b{color:var(--accent);font:700 11px var(--mono);letter-spacing:1.2px;text-transform:uppercase;display:block;margin-bottom:6px}
+.tw{margin:26px 0;font-family:var(--sans)}table{font-size:15px}th{font:600 11px var(--mono);letter-spacing:.6px;text-transform:uppercase;color:var(--muted);border-bottom:2px solid var(--line2)}th,td{padding:12px 10px}
+pre{margin:26px 0;border-radius:14px;font-size:14px;background:var(--surface);border:1px solid var(--line)}
+.check{margin:20px 0;font-family:var(--sans);font-size:16px}
+.end{text-align:center;padding:60px 0 0;font-family:var(--sans)}.end .mk{font-size:30px;color:var(--accent)}
+footer{font:13px var(--sans);color:var(--muted);text-align:center;padding:40px 0 0;border-top:1px solid var(--line);margin-top:50px}
+@media(max-width:980px){.app{grid-template-columns:1fr}.sb{position:fixed;left:0;top:0;width:280px;z-index:40;transform:translateX(-100%);transition:transform .25s}.sb.open{transform:none}.topbar{display:flex}.scrim.show{display:block;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:35}article{padding:0 24px 100px}.hero{padding-top:40px}}
+@media(max-width:640px){.stats{grid-template-columns:1fr}.pullquote{font-size:22px}}</style></head><body>
+<div class="topbar"><button id="burger" aria-label="Menu">☰</button><span class="nm">The application layer (OSI Layer 7)</span></div><div class="scrim" id="scrim"></div>
+<div class="app"><nav class="sb" id="sb"><div class="sb-head"><div class="k">A field guide · 2026</div><div class="nm">The application layer (OSI Layer 7)</div></div>
+<div class="sb-read"><div class="row"><span>Reading progress</span><span id="pctxt">0%</span></div><div class="track"><b id="ptrack"></b></div></div><div class="sb-nav" id="nav"><a href="#j0"><span class="no">00</span>The big idea</a><a href="#j1"><span class="no">01</span>How a request travels</a><a href="#j2"><span class="no">02</span>Common protocols</a><a href="#j3"><span class="no">03</span>Try it yourself</a><a href="#j4"><span class="no">04</span>Recap</a></div>
+<div class="sb-foot"><span class="lbl">Appearance</span><button class="switch" id="tgl" aria-label="Toggle dark mode"></button></div></nav>
+<main><article><header class="hero"><div class="kicker">A field guide</div><h1>The application layer (OSI Layer 7)</h1><p class="standfirst">Layer 7 is where network software meets people: the protocols your apps speak, like HTTP, DNS and SMTP.</p>
+<div class="byline"><span><b>Reading time</b> · 6 min</span><span><b>Chapters</b> · 5</span><span><b>Level</b> · Foundations</span></div></header>
+<section class="chapter" id="j0"><div class="cn">Chapter 00</div><h2>The big idea</h2><p class="lead-p">Layer 7 sits at the top of the OSI model. It does not move bits. It defines the <b>language two programs use to talk</b> once the layers below have delivered the data.</p><div class="pullquote">Layer 7 gives data its meaning. Everything below it only delivers.</div><div class="stats"><div class="stat"><b>7</b><span>The top layer of the OSI model</span></div>
+<div class="stat"><b>53</b><span>The port DNS listens on</span></div>
+<div class="stat"><b>443</b><span>The default port for HTTPS</span></div></div></section><section class="chapter" id="j1"><div class="cn">Chapter 01</div><h2>How a request travels</h2><ol class="steps"><li><div><b>Resolve</b><span>DNS turns the name into an IP address.</span></div></li>
+<li><div><b>Connect</b><span>TCP opens a connection, then TLS secures it.</span></div></li>
+<li><div><b>Request</b><span>The client sends a layer-7 message, such as an HTTP GET.</span></div></li>
+<li><div><b>Respond</b><span>The server replies with a status code and a body.</span></div></li></ol></section><section class="chapter" id="j2"><div class="cn">Chapter 02</div><h2>Common protocols</h2><div class="tw"><table><thead><tr><th>Protocol</th><th>Port</th><th>Job</th></tr></thead><tbody>
+<tr><td>HTTP / HTTPS</td><td><code>80 / 443</code></td><td>Web pages and APIs</td></tr>
+<tr><td>DNS</td><td><code>53</code></td><td>Names to addresses</td></tr>
+<tr><td>SMTP</td><td><code>25 / 587</code></td><td>Sending email</td></tr>
+<tr><td>SSH</td><td><code>22</code></td><td>Secure remote login</td></tr></tbody></table></div></section><section class="chapter" id="j3"><div class="cn">Chapter 03</div><h2>Try it yourself</h2><pre><code>$ dig +short example.com
+203.0.113.7
+$ curl -sI https://example.com
+HTTP/2 200
+content-type: text/html</code></pre><div class="callout"><b>Common mistake.</b> Layer 7 is not "your application". The browser is the application; <code>HTTP</code> is the layer-7 protocol it speaks.</div></section><section class="chapter" id="j4"><div class="cn">Chapter 04</div><h2>Recap</h2><ul class="check"><li>Layer 7 defines what messages mean, not how bits travel</li><li>Know the port and job of HTTP, DNS, SMTP and SSH</li><li>Debug top-down: name, connection, then request</li><li>Use dig and curl -v to see each step</li></ul></section><div class="end"><div class="mk">◆</div><p>End of the guide</p></div><footer>The application layer (OSI Layer 7) · field guide</footer></article></main></div>
+<a class="spec" href="index.html">Layout 1 · Journal · all layouts ↗</a>
+<script>document.getElementById('tgl').onclick=function(){var d=document.documentElement,c=d.dataset.theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'),n=c==='dark'?'light':'dark';d.dataset.theme=n;try{localStorage.setItem('theme',n)}catch(e){}};var root=document.documentElement;if(!root.dataset.theme)root.dataset.theme=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';
+var ptrack=document.getElementById('ptrack'),pctxt=document.getElementById('pctxt');
+addEventListener('scroll',function(){var h=root.scrollHeight-innerHeight,p=Math.round(scrollY/h*100)||0;ptrack.style.width=p+'%';pctxt.textContent=p+'%'},{passive:true});
+var links={};[].slice.call(document.querySelectorAll('.sb-nav a')).forEach(function(a){links[a.getAttribute('href').slice(1)]=a});
+var spy=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;for(var k in links)links[k].classList.remove('active');if(links[e.target.id])links[e.target.id].classList.add('active')})},{rootMargin:'-20% 0px -70% 0px'});
+[].slice.call(document.querySelectorAll('.chapter')).forEach(function(s){spy.observe(s)});
+var sb=document.getElementById('sb'),scrim=document.getElementById('scrim');
+document.getElementById('burger').onclick=function(){sb.classList.add('open');scrim.classList.add('show')};
+function shut(){sb.classList.remove('open');scrim.classList.remove('show')}scrim.onclick=shut;[].slice.call(document.querySelectorAll('.sb-nav a')).forEach(function(a){a.addEventListener('click',shut)});</script></body></html>

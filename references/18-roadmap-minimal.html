@@ -1,0 +1,573 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The application layer in five lessons</title>
+<script>(function(){try{var q=location.search.match(/theme=(light|dark)/),t=q?q[1]:localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch(e){}})()</script>
+<style>
+:root{--bg:#fff;--fg:#151517;--mut:#66666d;--line:#e8e8ec;--line2:#d2d2d9;--sub:#fafafb;--acc:#2f5fd0;--accbg:#f1f5ff;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0c0c0e;--fg:#ececee;--mut:#98989f;--line:#242428;--line2:#38383e;--sub:#121215;--acc:#8ba6ff;--accbg:#141a2e;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0c0c0e;--fg:#ececee;--mut:#98989f;--line:#242428;--line2:#38383e;--sub:#121215;--acc:#8ba6ff;--accbg:#141a2e;color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+code,pre,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+p .mono,.steps .mono{font-size:.88em}
+code{font-size:.88em;padding:.1em .35em;border:1px solid var(--line);border-radius:4px;background:var(--sub)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:3px}
+.wrap{max-width:720px;margin:0 auto;padding:0 24px}
+
+/* progress: five hairline segments */
+#bar{position:fixed;top:0;left:0;right:0;height:3px;display:grid;grid-template-columns:repeat(5,1fr);gap:3px;z-index:5}
+#bar i{background:var(--line);transition:background .25s}
+#bar i.on{background:var(--acc)}
+
+header{padding:28px 0 0}
+header .wrap{display:flex;justify-content:space-between;align-items:center}
+.brand{font-size:14px;font-weight:600;text-decoration:none;letter-spacing:.01em}
+.brand span{color:var(--mut);font-weight:400}
+#tgl{font:inherit;font-size:13px;color:var(--mut);background:none;border:1px solid var(--line);border-radius:6px;padding:4px 10px;cursor:pointer}
+#tgl:hover{color:var(--fg);border-color:var(--line2)}
+
+main{padding:72px 0 140px}
+
+/* home */
+.hero h1{font-size:40px;line-height:1.15;letter-spacing:-.02em;font-weight:650;margin:0 0 16px}
+.hero p{color:var(--mut);font-size:18px;margin:0;max-width:560px}
+.hero .meta{font-size:14px;margin-top:20px}
+.list{list-style:none;margin:64px 0 0;padding:0;border-top:1px solid var(--line)}
+.list a{display:grid;grid-template-columns:48px 1fr auto;gap:8px;align-items:baseline;padding:22px 0;border-bottom:1px solid var(--line);text-decoration:none}
+.list .n{font-size:13px;color:var(--mut)}
+.list .t{display:block;font-size:18px;font-weight:600;letter-spacing:-.005em}
+.list .s{display:block;color:var(--mut);font-size:15px;margin-top:2px}
+.list .m{font-size:13px;color:var(--mut);white-space:nowrap}
+.list a:hover .t{color:var(--acc)}
+.list a:hover .n{color:var(--acc)}
+
+/* lesson */
+.back{font-size:14px;color:var(--mut);text-decoration:none}
+.back:hover{color:var(--fg)}
+.kick{font-size:13px;color:var(--mut);margin:40px 0 8px}
+.lesson h1{font-size:34px;line-height:1.2;letter-spacing:-.02em;font-weight:650;margin:0 0 24px;outline:none}
+.lesson h2{font-size:12px;text-transform:uppercase;letter-spacing:.09em;color:var(--acc);font-weight:600;margin:56px 0 16px;display:flex;align-items:center;gap:12px}
+.lesson h2::after{content:"";flex:1;height:1px;background:var(--line)}
+.lead{font-size:19px;line-height:1.6;margin:0 0 16px}
+p{margin:0 0 16px}
+.mut{color:var(--mut)}
+figure{margin:0 0 24px}
+figcaption{font-size:13px;color:var(--mut);margin-top:10px}
+svg{display:block;width:100%;height:auto}
+svg text{font-family:inherit;fill:var(--fg)}
+svg .m{fill:var(--mut)}
+
+table{width:100%;border-collapse:collapse;font-size:15px;margin:0 0 24px}
+th{text-align:left;font-weight:500;font-size:13px;color:var(--mut);padding:8px 12px 8px 0;border-bottom:1px solid var(--line2)}
+td{padding:10px 12px 10px 0;border-bottom:1px solid var(--line);vertical-align:top}
+td:last-child,th:last-child{padding-right:0}
+
+pre{margin:0;padding:14px 16px;border:1px solid var(--line);border-radius:8px;background:var(--sub);font-size:12.5px;line-height:1.6;overflow:auto;white-space:pre}
+pre .c{color:var(--mut)}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.pair figure{margin:0}
+.pair .lab{font-size:13px;color:var(--mut);margin-bottom:6px}
+
+.apply{border-left:2px solid var(--acc);padding:2px 0 2px 18px;margin:0 0 24px}
+.apply p:last-child{margin:0}
+
+/* controls */
+button{font:inherit}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden}
+.seg button{border:0;background:none;color:var(--mut);padding:5px 14px;font-size:14px;cursor:pointer}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed=true]{background:var(--accbg);color:var(--acc)}
+.ctl{display:flex;align-items:center;gap:14px;margin-top:16px;font-size:14px;color:var(--mut)}
+.ctl button,.q .opt button{border:1px solid var(--line2);background:var(--bg);color:var(--fg);border-radius:7px;padding:5px 14px;font-size:14px;cursor:pointer}
+.ctl button:hover:not(:disabled){border-color:var(--acc);color:var(--acc)}
+.ctl button:disabled{opacity:.4;cursor:default}
+.box{border:1px solid var(--line);border-radius:10px;padding:20px 22px;margin:0 0 24px}
+.box .head{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:14px}
+.box .head b{font-size:14px;font-weight:600}
+
+.steps{list-style:none;margin:0;padding:0;counter-reset:s}
+.steps li{display:grid;grid-template-columns:28px 1fr;gap:4px;padding:10px 0;border-top:1px solid var(--line);opacity:.38;transition:opacity .2s;counter-increment:s}
+.steps li:first-child{border-top:0}
+.steps li::before{content:counter(s);font-size:13px;color:var(--mut);padding-top:2px}
+.steps li.on{opacity:1}
+.steps li.cur::before{color:var(--acc);font-weight:700}
+.steps li b{display:block;font-weight:600;font-size:15px}
+.steps li.cur b{color:var(--acc)}
+.steps li span{grid-column:2;color:var(--mut);font-size:14.5px}
+
+.seq g[data-s]{opacity:.3;color:var(--mut);transition:opacity .2s}
+.seq g.on{opacity:1}
+.seq g.cur{color:var(--acc)}
+.seq line{stroke:currentColor;stroke-width:1.5}
+.seq polygon{fill:currentColor}
+.seq .rule{stroke:var(--line2);stroke-width:1;stroke-dasharray:3 4}
+.seq .who{font-size:13px;font-weight:600}
+.seq g.cur text.lbl{fill:var(--acc)}
+.cap{min-height:3.3em;margin:12px 0 0;font-size:15px}
+
+.grp{display:flex;align-items:center;gap:6px;margin:0 0 8px}
+.grp>span{width:48px;font-size:13px;color:var(--mut)}
+.chip{border:1px solid var(--line);background:none;color:var(--fg);border-radius:6px;padding:3px 10px;font-size:13px;cursor:pointer;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.chip:hover{border-color:var(--line2)}
+.chip[aria-pressed=true]{border-color:var(--acc);color:var(--acc);background:var(--accbg)}
+.out{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.out p{margin:0 0 8px}
+.out p:last-child{margin:0}
+.out pre{margin:0 0 10px}
+
+details{border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:56px 0 0}
+summary{cursor:pointer;padding:14px 0;font-size:15px;font-weight:600;list-style:none;display:flex;justify-content:space-between}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";color:var(--mut);font-weight:400}
+details[open] summary::after{content:"\2212"}
+.q{padding:0 0 18px}
+.q .opt{margin:0 0 8px}
+.q .opt button{text-align:left;width:100%;border-radius:8px;padding:9px 14px}
+.q .opt button:hover{border-color:var(--acc)}
+.q .opt button[data-r=right]{border-color:var(--acc);background:var(--accbg)}
+.q .opt button[data-r=wrong]{border-style:dashed;color:var(--mut)}
+.fb{margin:6px 0 4px;padding-left:14px;border-left:2px solid var(--line2);font-size:15px;color:var(--mut)}
+.take{font-weight:600;margin:12px 0 0;font-size:15px}
+
+.pn{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:40px}
+.pn a{text-decoration:none;font-weight:600;font-size:16px;padding:14px 0;display:block}
+.pn a.nx{text-align:right}
+.pn small{display:block;font-weight:400;font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.08em}
+.pn a:hover{color:var(--acc)}
+
+.spec{position:fixed;right:12px;bottom:12px;font-size:12px;color:var(--mut);background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:5px 12px;text-decoration:none}
+.spec:hover{color:var(--fg);border-color:var(--line2)}
+
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+@media(max-width:900px){.pair{grid-template-columns:1fr}.hero h1{font-size:32px}}
+</style>
+</head>
+<body>
+<div id="bar" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+
+<header>
+  <div class="wrap">
+    <a class="brand" href="#/">Layer 7 <span>· a roadmap</span></a>
+    <button id="tgl" aria-label="Toggle light or dark theme">Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+<section id="home">
+  <div class="hero">
+    <h1 tabindex="-1" style="outline:none">The application layer, in five lessons.</h1>
+    <p>Layer 7 is where programs agree on a language. Follow the path from the top: what it is, how names become addresses, how requests are made, how they stay private, and how to debug them.</p>
+    <p class="meta mut">About 22 minutes. No networking background needed.</p>
+  </div>
+  <ol class="list" aria-label="Lessons">
+    <li><a href="#/p/1"><span class="n mono">01</span><span><span class="t">What layer 7 is</span><span class="s">The top of the stack: the language two programs speak.</span></span><span class="m">~3 min</span></a></li>
+    <li><a href="#/p/2"><span class="n mono">02</span><span><span class="t">Finding the server</span><span class="s">DNS turns a name into an address, one referral at a time.</span></span><span class="m">~5 min</span></a></li>
+    <li><a href="#/p/3"><span class="n mono">03</span><span><span class="t">Asking for things</span><span class="s">HTTP messages, methods, and what the status codes mean.</span></span><span class="m">~6 min</span></a></li>
+    <li><a href="#/p/4"><span class="n mono">04</span><span><span class="t">Keeping it private</span><span class="s">TLS wraps HTTP so only the two ends can read it.</span></span><span class="m">~4 min</span></a></li>
+    <li><a href="#/p/5"><span class="n mono">05</span><span><span class="t">Debugging top-down</span><span class="s">Four commands, one order, stop at the first failure.</span></span><span class="m">~4 min</span></a></li>
+  </ol>
+</section>
+
+<!-- LESSON 1 -->
+<article class="lesson" id="p1" hidden>
+  <a class="back" href="#/">&larr; Roadmap</a>
+  <p class="kick">Lesson 1 of 5 &middot; ~3 min</p>
+  <h1 tabindex="-1">What layer 7 is</h1>
+
+  <h2>The idea</h2>
+  <p class="lead">Layer 7 defines the language two programs speak: which messages exist, what they mean, and in what order.</p>
+  <p>The OSI model stacks seven layers. Each one uses the layer below it and serves the layer above. Layer 7, the application layer, sits on top. HTTP, DNS, SMTP and SSH are all layer-7 protocols.</p>
+  <p class="mut">&ldquo;Application&rdquo; names the protocol an application speaks, not the application itself. The browser is the app; HTTP is its protocol.</p>
+
+  <h2>See it</h2>
+  <figure>
+    <svg viewBox="0 0 580 252" role="img" aria-labelledby="t1"><title id="t1">The seven OSI layers with example protocols, and how the TCP/IP model groups them into four.</title>
+      <g font-size="14">
+        <rect x=".5" y=".5" width="359" height="32" rx="6" style="fill:var(--accbg);stroke:var(--acc)"/>
+        <text x="14" y="21" style="font-weight:600">7&ensp;Application</text><text x="346" y="21" text-anchor="end" style="fill:var(--acc)">HTTP · DNS · SMTP · SSH</text>
+        <rect x=".5" y="36.5" width="359" height="32" rx="6" fill="none" stroke="var(--line2)"/>
+        <text x="14" y="57">6&ensp;Presentation</text><text x="346" y="57" text-anchor="end" class="m">encoding, encryption</text>
+        <rect x=".5" y="72.5" width="359" height="32" rx="6" fill="none" stroke="var(--line2)"/>
+        <text x="14" y="93">5&ensp;Session</text><text x="346" y="93" text-anchor="end" class="m">conversations</text>
+        <rect x=".5" y="108.5" width="359" height="32" rx="6" fill="none" stroke="var(--line2)"/>
+        <text x="14" y="129">4&ensp;Transport</text><text x="346" y="129" text-anchor="end" class="m">TCP · UDP</text>
+        <rect x=".5" y="144.5" width="359" height="32" rx="6" fill="none" stroke="var(--line2)"/>
+        <text x="14" y="165">3&ensp;Network</text><text x="346" y="165" text-anchor="end" class="m">IP</text>
+        <rect x=".5" y="180.5" width="359" height="32" rx="6" fill="none" stroke="var(--line2)"/>
+        <text x="14" y="201">2&ensp;Data link</text><text x="346" y="201" text-anchor="end" class="m">Ethernet · Wi-Fi</text>
+        <rect x=".5" y="216.5" width="359" height="32" rx="6" fill="none" stroke="var(--line2)"/>
+        <text x="14" y="237">1&ensp;Physical</text><text x="346" y="237" text-anchor="end" class="m">radio · copper · fibre</text>
+      </g>
+      <g stroke="var(--line2)" fill="none" stroke-width="1.5">
+        <path d="M378 1v103M378 109v31M378 145v31M378 181v67"/>
+      </g>
+      <g font-size="13">
+        <text x="392" y="57" style="font-weight:600">Application</text><text x="392" y="75" class="m">layers 5–7 folded into one</text>
+        <text x="392" y="129" style="font-weight:600">Transport</text>
+        <text x="392" y="165" style="font-weight:600">Internet</text>
+        <text x="392" y="215" style="font-weight:600">Link</text>
+      </g>
+    </svg>
+    <figcaption>Left: the OSI model. Right: the four layers of the internet's own TCP/IP model.</figcaption>
+  </figure>
+  <p>When layer 7 sends a message it hands it down. Each lower layer wraps it with a header, and the receiver unwraps in reverse:</p>
+  <table>
+    <tr><th>Layer</th><th>Adds</th><th>Unit</th></tr>
+    <tr><td>Transport (TCP/UDP)</td><td>ports</td><td>segment</td></tr>
+    <tr><td>Network (IP)</td><td>addresses</td><td>packet</td></tr>
+    <tr><td>Link (Ethernet, Wi-Fi)</td><td>hardware addresses</td><td>frame</td></tr>
+  </table>
+  <p>Layer 7 never sees the medium. That is why the same HTTP works over Wi-Fi, fibre or 5G.</p>
+
+  <h2>Apply it</h2>
+  <div class="apply">
+    <p>Pick three apps you used today and name the layer-7 protocol each speaks. A browser speaks <b>HTTP</b>. A mail client sends with <b>SMTP</b> and reads with <b>IMAP</b>. A terminal logging into a server speaks <b>SSH</b>.</p>
+  </div>
+
+  <details>
+    <summary>Check yourself</summary>
+    <div class="q">
+      <p>A browser loads a page over Wi-Fi, then over fibre. What changes at layer 7?</p>
+      <div class="opt"><button type="button" data-ok="0">The HTTP messages must be adapted to each medium.</button><p class="fb" hidden>Not quite. Layer 7 hands its message down and never sees the medium, so nothing in HTTP needs to adapt.</p></div>
+      <div class="opt"><button type="button" data-ok="1">Nothing. Only the link layer changes.</button><p class="fb" hidden>Correct. The lower layers absorb the difference; the HTTP request is identical.</p></div>
+      <div class="opt"><button type="button" data-ok="0">The browser switches to a different application protocol.</button><p class="fb" hidden>Not quite. The protocol is chosen by what the app wants to do (web = HTTP), not by the cable or radio underneath.</p></div>
+      <p class="take" hidden>Takeaway: layer 7 defines the conversation; the layers below carry it.</p>
+    </div>
+  </details>
+</article>
+
+<!-- LESSON 2 -->
+<article class="lesson" id="p2" hidden>
+  <a class="back" href="#/">&larr; Roadmap</a>
+  <p class="kick">Lesson 2 of 5 &middot; ~5 min</p>
+  <h1 tabindex="-1">Finding the server</h1>
+
+  <h2>The idea</h2>
+  <p class="lead">DNS turns a name like <code>shop.example</code> into an IP address. It is a layer-7 protocol, usually over UDP port 53.</p>
+  <p>The answer is spread across a hierarchy. Root servers know where the top-level-domain (TLD) servers are. A TLD server knows each domain's authoritative servers. The authoritative server holds the actual records.</p>
+  <p>You do not walk that tree yourself. A <b>recursive resolver</b> (your ISP's, or one like 1.1.1.1 or 8.8.8.8) does it for you, then caches the answer for its <b>TTL</b>.</p>
+
+  <h2>See it</h2>
+  <div class="box" data-step>
+    <div class="head">
+      <b>Resolving shop.example</b>
+      <div class="seg" role="group" aria-label="Cache state">
+        <button type="button" data-mode="cold" aria-pressed="true">Cold cache</button>
+        <button type="button" data-mode="warm" aria-pressed="false">Warm cache</button>
+      </div>
+    </div>
+    <ol class="steps">
+      <li data-s><b>Browser &rarr; resolver</b><span>&ldquo;What is the A record for shop.example?&rdquo;</span></li>
+      <li data-s data-m="cold"><b>Resolver &rarr; root server</b><span>Referral: &ldquo;I don't hold it. Ask the .example TLD servers.&rdquo;</span></li>
+      <li data-s data-m="cold"><b>Resolver &rarr; TLD server</b><span>Referral: &ldquo;Ask shop.example's authoritative servers.&rdquo;</span></li>
+      <li data-s data-m="cold"><b>Resolver &rarr; authoritative server</b><span>Answer: <span class="mono">A 203.0.113.7</span>, TTL 300 seconds.</span></li>
+      <li data-s data-m="cold"><b>Resolver &rarr; browser</b><span>Stores the answer for 300 s, then replies with 203.0.113.7.</span></li>
+      <li data-s data-m="warm"><b>Resolver &rarr; browser</b><span>Replies from its cache: 203.0.113.7. Zero referrals.</span></li>
+    </ol>
+    <div class="ctl"><button type="button" data-a="-1">Back</button><button type="button" data-a="1">Next</button><span class="ct" aria-live="polite"></span></div>
+  </div>
+  <p class="mut" style="font-size:14px;margin-top:-8px">Simulated walk-through. Addresses are reserved documentation examples. Cold cache costs three lookups beyond the first question; warm costs none.</p>
+
+  <p>What the authoritative server stores is a set of records:</p>
+  <table>
+    <tr><th>Type</th><th>Maps to</th></tr>
+    <tr><td class="mono">A</td><td>an IPv4 address</td></tr>
+    <tr><td class="mono">AAAA</td><td>an IPv6 address</td></tr>
+    <tr><td class="mono">CNAME</td><td>an alias for another name</td></tr>
+    <tr><td class="mono">MX</td><td>a mail server (the lower number is tried first)</td></tr>
+    <tr><td class="mono">TXT</td><td>free text: SPF, DKIM, domain verification</td></tr>
+    <tr><td class="mono">NS</td><td>the domain's authoritative name servers</td></tr>
+  </table>
+  <p>TTL is a trade-off. A long TTL means fewer lookups but slow propagation of changes. Before a migration, lower it a day ahead. Large answers fall back from UDP to TCP.</p>
+
+  <h2>Apply it</h2>
+  <div class="apply">
+    <p>Run <code>dig +short example.com</code> to get just the address. Run plain <code>dig example.com</code> twice and watch the TTL in the answer section: the second reply comes from the resolver's cache, so its TTL is lower.</p>
+  </div>
+
+  <details>
+    <summary>Check yourself</summary>
+    <div class="q">
+      <p>You move a site to a new IP. Its record had a TTL of 86400 (24 hours). An hour later some users still reach the old server. Why?</p>
+      <div class="opt"><button type="button" data-ok="1">Resolvers cached the old answer and may keep it for up to 24 hours.</button><p class="fb" hidden>Correct. Each resolver obeys the TTL it was given, so some will not ask again until it expires.</p></div>
+      <div class="opt"><button type="button" data-ok="0">The root servers are slow to update.</button><p class="fb" hidden>Not quite. Root servers do not hold your record at all; they only point to the TLD servers.</p></div>
+      <div class="opt"><button type="button" data-ok="0">HTTP itself remembers the old address.</button><p class="fb" hidden>Not quite. HTTP is told which address to use; the stale copy lives in DNS caches.</p></div>
+      <p class="take" hidden>Takeaway: caches follow the TTL they were given, so lower it before you change a record.</p>
+    </div>
+  </details>
+</article>
+
+<!-- LESSON 3 -->
+<article class="lesson" id="p3" hidden>
+  <a class="back" href="#/">&larr; Roadmap</a>
+  <p class="kick">Lesson 3 of 5 &middot; ~6 min</p>
+  <h1 tabindex="-1">Asking for things</h1>
+
+  <h2>The idea</h2>
+  <p class="lead">HTTP is request and response. The client asks; the server answers with a status that says how it went.</p>
+  <p>A request is a method, a target and a version, then headers, a blank line, and an optional body. A response is a status line, headers and a body. HTTP is <b>stateless</b>: each request stands alone, and cookies (sent with <span class="mono">Set-Cookie</span>, then returned by the client) add state on top.</p>
+
+  <h2>See it</h2>
+  <div class="pair">
+    <figure><div class="lab">Request</div>
+<pre><b>GET /products?page=2 HTTP/1.1</b>
+Host: shop.example
+Accept: text/html
+Cookie: session=abc123
+<span class="c">(blank line, no body)</span></pre></figure>
+    <figure><div class="lab">Response</div>
+<pre><b>HTTP/1.1 200 OK</b>
+Content-Type: text/html
+Cache-Control: max-age=300
+ETag: "v42"
+<span class="c">(blank line)</span>
+&lt;!doctype html&gt;&hellip;</pre></figure>
+  </div>
+  <table>
+    <tr><th>Method</th><th>Use</th><th>Safe</th><th>Idempotent</th></tr>
+    <tr><td class="mono">GET</td><td>read a resource</td><td>yes</td><td>yes</td></tr>
+    <tr><td class="mono">HEAD</td><td>headers only</td><td>yes</td><td>yes</td></tr>
+    <tr><td class="mono">POST</td><td>create or trigger an action</td><td>no</td><td>no</td></tr>
+    <tr><td class="mono">PUT</td><td>replace a resource</td><td>no</td><td>yes</td></tr>
+    <tr><td class="mono">PATCH</td><td>change part of a resource</td><td>no</td><td>not guaranteed</td></tr>
+    <tr><td class="mono">DELETE</td><td>remove a resource</td><td>no</td><td>yes</td></tr>
+  </table>
+
+  <p>The first digit of a status code is its class. Pick a code to see what it means.</p>
+  <div class="box" data-chips>
+    <div class="grp"><span>2xx</span><button type="button" class="chip" data-k="200">200</button><button type="button" class="chip" data-k="201">201</button></div>
+    <div class="grp"><span>3xx</span><button type="button" class="chip" data-k="301">301</button><button type="button" class="chip" data-k="302">302</button><button type="button" class="chip" data-k="304">304</button></div>
+    <div class="grp"><span>4xx</span><button type="button" class="chip" data-k="400">400</button><button type="button" class="chip" data-k="401">401</button><button type="button" class="chip" data-k="403">403</button><button type="button" class="chip" data-k="404">404</button><button type="button" class="chip" data-k="429">429</button></div>
+    <div class="grp"><span>5xx</span><button type="button" class="chip" data-k="500">500</button><button type="button" class="chip" data-k="502">502</button><button type="button" class="chip" data-k="503">503</button><button type="button" class="chip" data-k="504">504</button></div>
+    <div aria-live="polite">
+      <div class="out" data-for="200"><p><b>200 OK</b> &middot; success</p><p class="mut">The request worked and the body is the result.</p></div>
+      <div class="out" data-for="201"><p><b>201 Created</b> &middot; success</p><p class="mut">A new resource was made, typically in reply to a POST.</p></div>
+      <div class="out" data-for="301"><p><b>301 Moved Permanently</b> &middot; redirect</p><p class="mut">The resource lives at a new URL for good. Clients and search engines should update their links.</p></div>
+      <div class="out" data-for="302"><p><b>302 Found</b> &middot; redirect</p><p class="mut">Go to another URL for now, but keep using this one next time.</p></div>
+      <div class="out" data-for="304"><p><b>304 Not Modified</b> &middot; redirect class, but really a cache hit</p><p class="mut">Sent after the client asked with <span class="mono">If-None-Match: &lt;ETag&gt;</span>. Headers only; reuse the cached body.</p></div>
+      <div class="out" data-for="400"><p><b>400 Bad Request</b> &middot; client error</p><p class="mut">The server could not understand the request, such as malformed syntax.</p></div>
+      <div class="out" data-for="401"><p><b>401 Unauthorized</b> &middot; client error</p><p class="mut">Despite the name, it means not authenticated: no valid credentials were given. Log in and retry.</p></div>
+      <div class="out" data-for="403"><p><b>403 Forbidden</b> &middot; client error</p><p class="mut">Authenticated, but not allowed. Logging in again will not help.</p></div>
+      <div class="out" data-for="404"><p><b>404 Not Found</b> &middot; client error</p><p class="mut">Nothing exists at this URL, or the server chooses not to say.</p></div>
+      <div class="out" data-for="429"><p><b>429 Too Many Requests</b> &middot; client error</p><p class="mut">You hit a rate limit. Slow down; a <span class="mono">Retry-After</span> header may say how long.</p></div>
+      <div class="out" data-for="500"><p><b>500 Internal Server Error</b> &middot; server error</p><p class="mut">The server hit an unexpected failure. The request itself was probably fine.</p></div>
+      <div class="out" data-for="502"><p><b>502 Bad Gateway</b> &middot; server error</p><p class="mut">A proxy or gateway got an invalid reply from the server behind it.</p></div>
+      <div class="out" data-for="503"><p><b>503 Service Unavailable</b> &middot; server error</p><p class="mut">The server is overloaded or down for maintenance. Usually temporary.</p></div>
+      <div class="out" data-for="504"><p><b>504 Gateway Timeout</b> &middot; server error</p><p class="mut">A proxy waited too long for the server behind it to answer.</p></div>
+    </div>
+  </div>
+  <p>Caching is controlled by headers. <span class="mono">max-age=N</span> reuses a copy for N seconds without asking. <span class="mono">no-cache</span> stores it but revalidates every time, so it does <i>not</i> mean &ldquo;don't cache&rdquo;. <span class="mono">no-store</span> never stores it.</p>
+
+  <h2>Apply it</h2>
+  <div class="apply">
+    <p>Run <code>curl -I https://example.com</code>. The first line is the status line; below it are the response headers. Find the <span class="mono">Content-Type</span> and any <span class="mono">Cache-Control</span>.</p>
+  </div>
+
+  <details>
+    <summary>Check yourself</summary>
+    <div class="q">
+      <p>A signed-in user opens an admin page they have no rights to. The server knows exactly who they are and refuses. Which status fits best?</p>
+      <div class="opt"><button type="button" data-ok="0">401 Unauthorized</button><p class="fb" hidden>Not quite. 401 means the server does not know who you are. Here it does.</p></div>
+      <div class="opt"><button type="button" data-ok="1">403 Forbidden</button><p class="fb" hidden>Correct. Identity is established; permission is missing.</p></div>
+      <div class="opt"><button type="button" data-ok="0">500 Internal Server Error</button><p class="fb" hidden>Not quite. 5xx means the server failed. This refusal is deliberate, so it is a client-side 4xx.</p></div>
+      <p class="take" hidden>Takeaway: 401 is &ldquo;who are you?&rdquo;; 403 is &ldquo;I know you, and no.&rdquo;</p>
+    </div>
+  </details>
+</article>
+
+<!-- LESSON 4 -->
+<article class="lesson" id="p4" hidden>
+  <a class="back" href="#/">&larr; Roadmap</a>
+  <p class="kick">Lesson 4 of 5 &middot; ~4 min</p>
+  <h1 tabindex="-1">Keeping it private</h1>
+
+  <h2>The idea</h2>
+  <p class="lead">TLS sits between the application and TCP and gives HTTP three things: confidentiality, integrity and a proven server identity.</p>
+  <p>HTTPS is simply HTTP over TLS, on port 443. The server proves who it is with a certificate chain: a leaf certificate signed by an intermediate CA, signed by a root your device already trusts.</p>
+
+  <h2>See it</h2>
+  <div class="box" data-step>
+    <svg class="seq" viewBox="0 0 640 262" role="img" aria-labelledby="t4"><title id="t4">TLS 1.3 handshake between client and server in five steps, ending with encrypted HTTP.</title>
+      <line class="rule" x1="90" y1="34" x2="90" y2="256"/><line class="rule" x1="550" y1="34" x2="550" y2="256"/>
+      <text class="who" x="90" y="18" text-anchor="middle">Client</text><text class="who" x="550" y="18" text-anchor="middle">Server</text>
+      <g data-s data-d="The client offers TLS versions and ciphers, a key share, and the server name it wants.">
+        <line x1="96" y1="68" x2="536" y2="68"/><polygon points="544,68 534,63 534,73"/>
+        <text class="lbl" x="320" y="58" text-anchor="middle" font-size="14">ClientHello</text></g>
+      <g data-s data-d="The server picks a cipher and sends its key share. Both sides can now derive the session keys.">
+        <line x1="104" y1="110" x2="544" y2="110"/><polygon points="96,110 106,105 106,115"/>
+        <text class="lbl" x="320" y="100" text-anchor="middle" font-size="14">ServerHello</text></g>
+      <g data-s data-d="From here on it is encrypted. The server sends its certificate chain to prove who it is, then Finished.">
+        <line x1="104" y1="152" x2="544" y2="152"/><polygon points="96,152 106,147 106,157"/>
+        <text class="lbl" x="320" y="142" text-anchor="middle" font-size="14">Certificate + Finished <tspan class="m" font-size="12">(encrypted)</tspan></text></g>
+      <g data-s data-d="The client checks the chain (leaf, intermediate, trusted root), the hostname and the dates, then sends Finished.">
+        <line x1="96" y1="194" x2="536" y2="194"/><polygon points="544,194 534,189 534,199"/>
+        <text class="lbl" x="320" y="184" text-anchor="middle" font-size="14">Finished <tspan class="m" font-size="12">(encrypted)</tspan></text></g>
+      <g data-s data-d="HTTP now flows inside the encrypted channel. In TLS 1.3 the handshake cost about one round trip.">
+        <line x1="104" y1="236" x2="536" y2="236"/><polygon points="96,236 106,231 106,241"/><polygon points="544,236 534,231 534,241"/>
+        <text class="lbl" x="320" y="226" text-anchor="middle" font-size="14">HTTP request and response <tspan class="m" font-size="12">(encrypted)</tspan></text></g>
+    </svg>
+    <p class="cap" aria-live="polite"></p>
+    <div class="ctl"><button type="button" data-a="-1">Back</button><button type="button" data-a="1">Next</button><span class="ct"></span></div>
+  </div>
+  <p>Typical certificate failures are an expired certificate, a hostname that doesn't match, and an unknown issuer. In each case the browser stops before sending any HTTP.</p>
+  <p class="mut">What TLS does not hide: the destination IP address, and usually the hostname. It hides the content of the conversation.</p>
+
+  <h2>Apply it</h2>
+  <div class="apply">
+    <p>Run <code>openssl s_client -connect example.com:443 -servername example.com</code>. Look for the certificate chain near the top and <span class="mono">Verify return code: 0 (ok)</span> near the end.</p>
+  </div>
+
+  <details>
+    <summary>Check yourself</summary>
+    <div class="q">
+      <p>Someone on your network watches your traffic while you browse over HTTPS. What can they see?</p>
+      <div class="opt"><button type="button" data-ok="0">Nothing at all, including which site you visit.</button><p class="fb" hidden>Not quite. The destination IP address must be visible for routing, and the hostname is usually visible too.</p></div>
+      <div class="opt"><button type="button" data-ok="1">Where you connect, but not the pages or data.</button><p class="fb" hidden>Correct. TLS encrypts the HTTP content; the destination is still exposed.</p></div>
+      <div class="opt"><button type="button" data-ok="0">Everything, because certificates are public.</button><p class="fb" hidden>Not quite. Certificates are public, but the session keys are derived only by the two endpoints.</p></div>
+      <p class="take" hidden>Takeaway: HTTPS hides the content, not the destination.</p>
+    </div>
+  </details>
+</article>
+
+<!-- LESSON 5 -->
+<article class="lesson" id="p5" hidden>
+  <a class="back" href="#/">&larr; Roadmap</a>
+  <p class="kick">Lesson 5 of 5 &middot; ~4 min</p>
+  <h1 tabindex="-1">Debugging top-down</h1>
+
+  <h2>The idea</h2>
+  <p class="lead">Each step depends on the one before it, so test in order and stop at the first failure.</p>
+  <p>That order is the whole path you just learned: name, reachability, TLS, request, application. A failure at one step makes every later step meaningless, so the first thing that fails is what you fix.</p>
+
+  <h2>See it</h2>
+  <table>
+    <tr><th>#</th><th>Question</th><th>Command</th></tr>
+    <tr><td class="mono">1</td><td>Does the name resolve?</td><td><code>dig +short shop.example</code></td></tr>
+    <tr><td class="mono">2</td><td>Can I reach the port?</td><td><code>nc -zv shop.example 443</code></td></tr>
+    <tr><td class="mono">3</td><td>Does TLS succeed?</td><td><code>openssl s_client -connect shop.example:443</code></td></tr>
+    <tr><td class="mono">4</td><td>Does the request work?</td><td><code>curl -v https://shop.example/</code></td></tr>
+    <tr><td class="mono">5</td><td>Is the application itself right?</td><td>the response body and the server's logs</td></tr>
+  </table>
+  <p>Pick what you saw and read what it means.</p>
+  <div class="box" data-chips>
+    <div class="grp" style="flex-wrap:wrap"><span style="width:auto;margin-right:6px">I saw</span>
+      <button type="button" class="chip" data-k="empty">no output from dig</button>
+      <button type="button" class="chip" data-k="refused">connection refused</button>
+      <button type="button" class="chip" data-k="timeout">timed out</button>
+      <button type="button" class="chip" data-k="cert">certificate error</button>
+      <button type="button" class="chip" data-k="502">502 from curl</button>
+    </div>
+    <div aria-live="polite">
+      <div class="out" data-for="empty"><pre>$ dig +short shop.example
+<span class="c">(nothing)</span></pre><p><b>Step 1 fails.</b> No address came back, so nothing later can work. Check the spelling and the DNS records.</p></div>
+      <div class="out" data-for="refused"><pre>$ nc -zv shop.example 443
+nc: connect to shop.example port 443 (tcp) failed: Connection refused</pre><p><b>Step 2 fails.</b> The name resolved and the host answered, but nothing is listening on that port. Check that the service is running and bound to 443.</p></div>
+      <div class="out" data-for="timeout"><pre>$ nc -zv shop.example 443
+nc: connect to shop.example port 443 (tcp) failed: Operation timed out</pre><p><b>Step 2 fails.</b> No answer at all: packets are being dropped, often by a firewall or a wrong address. Different from refused, which means the host replied.</p></div>
+      <div class="out" data-for="cert"><pre>$ openssl s_client -connect shop.example:443 -servername shop.example
+&hellip;
+Verify return code: 10 (certificate has expired)</pre><p><b>Step 3 fails.</b> The port is open but the certificate is rejected. Expired, wrong hostname and unknown issuer are the usual causes.</p></div>
+      <div class="out" data-for="502"><pre>$ curl -v https://shop.example/
+&gt; GET / HTTP/2
+&lt; HTTP/2 502</pre><p><b>Step 4 reached, step 5 broken.</b> Name, port and TLS are fine, and a proxy answered. It could not get a valid reply from the application behind it, so look at that application's logs.</p></div>
+    </div>
+  </div>
+  <p class="mut" style="font-size:14px;margin-top:-8px">Simulated output. In <code>curl -v</code>, lines starting with <span class="mono">*</span> are curl's notes, <span class="mono">&gt;</span> was sent and <span class="mono">&lt;</span> was received.</p>
+
+  <h2>Apply it</h2>
+  <div class="apply">
+    <p>Next time a page won't load, run the four commands in order against that hostname and write down where the first one fails. Fix only that step before touching anything else.</p>
+  </div>
+
+  <details>
+    <summary>Check yourself</summary>
+    <div class="q">
+      <p><span class="mono">dig +short</span> returns an address, but <span class="mono">nc -zv host 443</span> says &ldquo;Connection refused&rdquo;. What does that tell you?</p>
+      <div class="opt"><button type="button" data-ok="1">The host is reachable, but nothing is listening on port 443.</button><p class="fb" hidden>Correct. A refusal is an answer: the machine replied and said no service is there.</p></div>
+      <div class="opt"><button type="button" data-ok="0">Packets are being dropped on the way.</button><p class="fb" hidden>Not quite. Dropped packets produce a timeout, not a refusal.</p></div>
+      <div class="opt"><button type="button" data-ok="0">The TLS certificate has expired.</button><p class="fb" hidden>Not quite. TLS has not started yet; the connection failed before any handshake.</p></div>
+      <p class="take" hidden>Takeaway: refused means reachable but closed; timed out means silence.</p>
+    </div>
+  </details>
+</article>
+
+</main>
+
+<a class="spec" href="index.html">Layout 18 · Roadmap Minimal · all layouts ↗</a>
+
+<script>
+document.getElementById('tgl').onclick=function(){var d=document.documentElement,c=d.dataset.theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'),n=c==='dark'?'light':'dark';d.dataset.theme=n;try{localStorage.setItem('theme',n)}catch(e){}};
+
+/* prev/next from the home list titles */
+var L=[].map.call(document.querySelectorAll('.list .t'),function(e){return e.textContent});
+var lessons=document.querySelectorAll('.lesson');
+lessons.forEach(function(s,i){
+  var p=i?'<a href="#/p/'+i+'"><small>Previous</small>&larr; '+L[i-1]+'</a>':'<span></span>';
+  var n=i<L.length-1?'<a class="nx" href="#/p/'+(i+2)+'"><small>Next</small>'+L[i+1]+' &rarr;</a>':'<a class="nx" href="#/"><small>Finished</small>Back to roadmap</a>';
+  var d=document.createElement('nav');d.className='pn';d.setAttribute('aria-label','Lesson navigation');d.innerHTML=p+n;s.appendChild(d);
+});
+
+/* hash routing: #/ or #/p/1..5 */
+var home=document.getElementById('home'),segs=document.querySelectorAll('#bar i');
+function route(){
+  var m=location.hash.match(/^#\/p\/([1-5])$/),n=m?+m[1]:0;
+  home.hidden=n>0;
+  lessons.forEach(function(s,i){s.hidden=i!==n-1});
+  segs.forEach(function(b,i){b.classList.toggle('on',i<n)});
+  document.title=n?L[n-1]+' · Layer 7 roadmap':'The application layer in five lessons';
+  window.scrollTo(0,0);
+  var h=(n?lessons[n-1]:home).querySelector('h1');h.focus({preventScroll:true});
+}
+addEventListener('hashchange',route);route();
+
+/* step-through (DNS lookup, TLS handshake) */
+document.querySelectorAll('[data-step]').forEach(function(r){
+  var cur=0,cap=r.querySelector('.cap'),ct=r.querySelector('.ct'),bk=r.querySelector('[data-a="-1"]'),nx=r.querySelector('[data-a="1"]'),modes=r.querySelectorAll('[data-mode]');
+  function draw(){
+    var a=[].filter.call(r.querySelectorAll('[data-s]'),function(e){return !e.hidden});
+    cur=Math.max(0,Math.min(cur,a.length-1));
+    a.forEach(function(e,i){e.classList.toggle('on',i<=cur);e.classList.toggle('cur',i===cur)});
+    if(cap)cap.textContent=a[cur].dataset.d;
+    ct.textContent='Step '+(cur+1)+' of '+a.length;
+    bk.disabled=cur<1;nx.disabled=cur>=a.length-1;
+  }
+  function mode(k){
+    modes.forEach(function(b){b.setAttribute('aria-pressed',b.dataset.mode===k)});
+    r.querySelectorAll('[data-m]').forEach(function(e){e.hidden=e.dataset.m!==k});
+    cur=0;draw();
+  }
+  [bk,nx].forEach(function(b){b.onclick=function(){cur+=+b.dataset.a;draw()}});
+  modes.forEach(function(b){b.onclick=function(){mode(b.dataset.mode)}});
+  if(modes.length)mode('cold');else draw();
+});
+
+/* pick one chip, show its panel */
+document.querySelectorAll('[data-chips]').forEach(function(r){
+  var bs=r.querySelectorAll('.chip'),os=r.querySelectorAll('.out');
+  function pick(k){bs.forEach(function(b){b.setAttribute('aria-pressed',b.dataset.k===k)});os.forEach(function(o){o.hidden=o.dataset.for!==k})}
+  bs.forEach(function(b){b.onclick=function(){pick(b.dataset.k)}});
+  pick(bs[0].dataset.k);
+});
+
+/* self-checks: reveal reasoning only after the reader commits */
+document.querySelectorAll('.q').forEach(function(q){
+  var bs=q.querySelectorAll('.opt button');
+  bs.forEach(function(b){b.onclick=function(){
+    bs.forEach(function(x){
+      x.parentNode.querySelector('.fb').hidden=x!==b;
+      x.dataset.r=x===b?(x.dataset.ok==='1'?'right':'wrong'):'';
+      x.setAttribute('aria-pressed',x===b);
+    });
+    q.querySelector('.take').hidden=false;
+  }});
+});
+</script>
+</body>
+</html>
