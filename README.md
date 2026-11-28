@@ -4,9 +4,9 @@ A skill for building **self-contained, single-file HTML tutorials** — no build
 external CSS, JS, or fonts. Each layout teaches the same topic (the application layer,
 OSI Layer 7) a different way, with built-in light and dark themes.
 
-[![The 13 layout style references](docs/preview.png)](docs/preview.png)
+[![The 12 layout style references](docs/preview.png)](docs/preview.png)
 
-> 13 layouts, one topic — [browse every specimen »](references)
+> 12 layouts, one topic — [browse every specimen »](references)
 
 ## Layouts
 
@@ -18,7 +18,6 @@ OSI Layer 7) a different way, with built-in light and dark themes.
 | Roadmap Minimal | Concept-first, progressive | [guide](styles/roadmap-minimal.md) | [html](references/18-roadmap-minimal.html) |
 | Slide Deck | Expository, beat by beat | [guide](styles/slide-deck.md) | [html](references/5-slide-deck.html) |
 | Course Path | Spiral / mastery | [guide](styles/course-path.md) | [html](references/6-course-path.html) |
-| Field Guide | Case / decision-based | [guide](styles/field-guide.md) | [html](references/7-field-guide.html) |
 | Notebook | Discovery / explorable | [guide](styles/notebook.md) | [html](references/9-notebook.html) |
 | Concept Map | Discovery / exploratory | [guide](styles/concept-map.md) | [html](references/10-concept-map.html) |
 | Cinematic Lesson | Narrative + discovery | [guide](styles/cinematic-lesson.md) | [html](references/12-cinematic-lesson.html) |

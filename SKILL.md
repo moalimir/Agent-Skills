@@ -1,6 +1,6 @@
 ---
 name: visual-tutorial
-description: Use only when the user explicitly asks for this skill by name. Create visual explainers, interactive tutorials, and learning guides as one self-contained HTML file with built-in light and dark themes. Use the requested layout or choose one for the subject; each layout carries a visual identity and a default teaching approach (expository, worked-example, PBL, discovery, and more), with the structure, visuals, and interactions designed around that approach for the material.
+description: Use when the user asks for a visual explainer or visual tutorial. Create visual explainers, interactive tutorials, and learning guides as one self-contained HTML file with built-in light and dark themes. Use the requested layout or choose one for the subject; each layout carries a visual identity and a default teaching approach (expository, worked-example, PBL, discovery, and more), with the structure, visuals, and interactions designed around that approach for the material.
 ---
 
 # Visual Tutorial
@@ -84,7 +84,6 @@ Each layout names a default teaching approach (see Teaching approach above); ove
 | [Roadmap Minimal](styles/roadmap-minimal.md) | Concept-first, progressive | A calm, minimal path through lessons in order |
 | [Slide Deck](styles/slide-deck.md) | Expository, beat by beat | A presentation or a concise sequence of ideas |
 | [Course Path](styles/course-path.md) | Spiral / mastery | Short lessons in sequence with a clear sense of progress |
-| [Field Guide](styles/field-guide.md) | Case / decision-based | Technical guides, field references, and decisions with trade-offs |
 | [Notebook](styles/notebook.md) | Discovery / explorable | Experiments with inputs, code, or changing results |
 | [Concept Map](styles/concept-map.md) | Discovery / exploratory | Systems, architectures, and related ideas explored as a map |
 | [Cinematic Lesson](styles/cinematic-lesson.md) | Narrative + discovery | An immersive introduction with big visuals and animated labs |
