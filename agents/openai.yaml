@@ -1,0 +1,6 @@
+interface:
+  display_name: "Visual Tutor"
+  short_description: "Stylish visual and interactive tutorials in a chosen layout"
+  default_prompt: "Use $visual-tutorial to create a visual interactive tutorial on this topic."
+policy:
+  allow_implicit_invocation: false
