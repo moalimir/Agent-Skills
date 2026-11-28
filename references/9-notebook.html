@@ -1,0 +1,143 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Layout 9 · Notebook</title><meta name="description" content="Notebook layout specimen: prose cells interleaved with live, runnable cells. Built-in light and dark themes.">
+<script>(function(){try{var q=location.search.match(/theme=(light|dark)/),t=q?q[1]:localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch(e){}})()</script>
+<style>
+:root{color-scheme:light dark;--sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Helvetica,Arial,sans-serif;--serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;--mono:"SF Mono",ui-monospace,Menlo,Consolas,monospace;--r:8px;
+--bg:#faf9f6;--surface:#ffffff;--ink:#23211d;--muted:#7a7468;--line:#e6e2d8;--accent:#e0540d;--ok:#1f8f55;--bad:#c92a2a;--cell:#f3f1ea;--out:#fffdf7;--soft:#fdeadd}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#17171a;--surface:#1e1e22;--ink:#ecebe6;--muted:#9a978e;--line:#2d2d33;--accent:#ffa24d;--ok:#5fd493;--bad:#ff8787;--cell:#212126;--out:#1a1a1e;--soft:#34261a}}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark;--bg:#17171a;--surface:#1e1e22;--ink:#ecebe6;--muted:#9a978e;--line:#2d2d33;--accent:#ffa24d;--ok:#5fd493;--bad:#ff8787;--cell:#212126;--out:#1a1a1e;--soft:#34261a}
+*{box-sizing:border-box;margin:0}html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font:17px/1.7 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:var(--accent)}code,pre,.mono{font-family:var(--mono)}
+code{font-size:.86em;background:color-mix(in srgb,var(--ink) 8%,transparent);padding:.1em .35em;border-radius:4px}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* top bar */
+.bar{position:sticky;top:0;z-index:20;height:52px;display:flex;align-items:center;gap:14px;padding:0 20px;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);font-size:14px}
+.bar .nm{font-weight:700}.bar .nm i{font-style:normal;color:var(--accent)}
+.bar .kernel{margin-left:auto;display:flex;align-items:center;gap:8px;color:var(--muted);font:12px var(--mono)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ok)}.busy .dot{background:var(--accent);animation:p .7s infinite alternate}@keyframes p{to{opacity:.3}}
+.tgl{background:var(--surface);border:1px solid var(--line);border-radius:999px;width:34px;height:34px;cursor:pointer}
+.runall{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:5px 12px;cursor:pointer;font-size:13px}.runall:hover{border-color:var(--accent);color:var(--accent)}
+/* notebook column */
+.nb{max-width:880px;margin:0 auto;padding:36px 20px 120px}
+.cell{margin-bottom:22px}
+.md{padding:4px 0}.md h1{font:700 clamp(2.1rem,5vw,3rem)/1.08 var(--serif);letter-spacing:-.02em;margin:8px 0 14px}.md h2{font:700 1.55rem/1.2 var(--serif);margin:10px 0 8px;letter-spacing:-.01em}
+.md p{color:color-mix(in srgb,var(--ink) 82%,var(--bg))}.md p+p{margin-top:.8em}.lede{font:1.2rem/1.55 var(--serif);color:var(--muted)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.chip{font:12px var(--mono);padding:3px 10px;border:1px solid var(--line);border-radius:99px;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}.stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px}.stat b{display:block;font:700 1.6rem/1 var(--mono);color:var(--accent)}.stat span{display:block;font-size:.85rem;color:var(--muted);line-height:1.35;margin-top:6px}
+.tw{overflow-x:auto;margin-top:14px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface)}table{width:100%;border-collapse:collapse;font-size:.92rem}th,td{text-align:left;padding:9px 14px;border-bottom:1px solid var(--line)}tr:last-child td{border:0}th{font:600 .7rem var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--muted);background:var(--cell)}
+/* live cell */
+.live{border:1px solid var(--line);border-radius:var(--r);background:var(--surface);overflow:hidden;transition:border-color .2s,box-shadow .2s}
+.live.ran{border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
+.live .hd{display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--cell);border-bottom:1px solid var(--line);font-size:13px;color:var(--muted)}.hd .t{font-weight:600;color:var(--ink)}
+.run{margin-left:auto;background:var(--accent);color:var(--bg);border:0;border-radius:6px;padding:5px 14px;font:600 13px var(--sans);cursor:pointer}.run:hover{filter:brightness(1.08)}
+.ctl{display:flex;flex-wrap:wrap;gap:12px;align-items:end;padding:14px 14px 12px}
+.ctl label{display:grid;gap:4px;font:600 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.ctl select,.ctl input[type=text]{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:7px 10px;font:14px var(--mono);color:var(--ink);min-width:170px}
+.tog{display:flex;gap:6px}.tog button{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:7px 10px;font:13px var(--mono);cursor:pointer;color:var(--muted)}.tog button[aria-pressed=true]{border-color:var(--accent);color:var(--ink);background:var(--soft)}
+.out{white-space:pre-wrap;border-top:1px dashed var(--line);background:var(--out);padding:14px;min-height:56px;font:13.5px/1.7 var(--mono);position:relative}
+.out .ph{color:var(--muted);font-family:var(--sans);font-size:14px}
+.k{color:var(--accent)}.g{color:var(--ok)}.r{color:var(--bad)}.m{color:var(--muted)}
+/* resolver diagram */
+.diag{padding:6px 14px 0}.diag svg{width:100%;height:auto;display:block}
+.nd rect{fill:var(--bg);stroke:var(--line);stroke-width:1.5;transition:all .25s}.nd text{fill:var(--muted);font:600 12px var(--sans);text-anchor:middle;transition:fill .25s}.nd small{font:11px var(--mono)}
+.nd.on rect{stroke:var(--accent);fill:var(--soft)}.nd.on text{fill:var(--ink)}.nd.done rect{stroke:var(--ok)}
+.ln{stroke:var(--line);stroke-width:2;fill:none;stroke-dasharray:5 5}.ln.on{stroke:var(--accent);animation:dash .6s linear infinite}@keyframes dash{to{stroke-dashoffset:-10}}
+/* request preview */
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:0}.pair>div{padding:14px;white-space:pre-wrap;word-break:break-all}.pair>div+div{border-left:1px dashed var(--line)}
+.stcode{display:inline-block;padding:1px 9px;border-radius:5px;font-weight:700;background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}.stcode.e{background:color-mix(in srgb,var(--bad) 16%,transparent);color:var(--bad)}.stcode.w{background:color-mix(in srgb,var(--accent) 18%,transparent);color:var(--accent)}
+/* quiz */
+.quiz{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;padding:14px}
+.q{background:var(--bg);border:1px solid var(--line);border-radius:var(--r);padding:12px}.q b{display:block;margin-bottom:8px}.q .opts{display:flex;gap:6px;flex-wrap:wrap}.q button{font:13px var(--mono);padding:4px 10px;border:1px solid var(--line);border-radius:6px;background:var(--surface);cursor:pointer}.q button:hover{border-color:var(--accent)}.q.ok{border-color:var(--ok)}.q.ok .opts button{pointer-events:none}.q button.good{background:color-mix(in srgb,var(--ok) 20%,transparent);border-color:var(--ok)}.q button.no{background:color-mix(in srgb,var(--bad) 16%,transparent);border-color:var(--bad)}
+.score{padding:0 14px 14px;font:13px var(--mono);color:var(--muted)}
+.check{list-style:none;padding:0;display:grid;gap:8px;margin-top:12px}.check li{display:flex;gap:10px}.check li::before{content:"✓";color:var(--ok);font-weight:700}
+.spec{position:fixed;right:12px;bottom:12px;z-index:99;background:var(--surface);color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font:600 .7rem var(--mono);text-decoration:none}.spec:hover{color:var(--accent)}
+/* right-edge nav */
+.rnav{position:fixed;right:0;top:50%;transform:translateY(-50%);z-index:40;display:flex;flex-direction:column;align-items:flex-end;gap:2px;padding:10px 12px 10px 10px;border:1px solid transparent;border-right:0;border-radius:10px 0 0 10px;transition:background .2s,border-color .2s,box-shadow .2s}
+.rnav a{display:flex;align-items:center;gap:10px;padding:3px 0;text-decoration:none;color:var(--muted);font:11px var(--mono)}
+.rnav a span{max-width:0;opacity:0;overflow:hidden;white-space:nowrap;transition:max-width .25s,opacity .2s}
+.rnav a::after{content:"";flex:none;width:14px;height:2px;border-radius:2px;background:var(--line);transition:width .2s,background .2s}
+.rnav a.on::after{width:22px;background:var(--accent)}.rnav a.on{color:var(--ink)}
+.rnav:hover,.rnav:focus-within{background:var(--surface);border-color:var(--line);box-shadow:0 6px 24px rgba(0,0,0,.14)}
+.rnav:hover a span,.rnav:focus-within a span{max-width:180px;opacity:1}
+.rnav a:hover{color:var(--accent)}.rnav a:hover::after{background:var(--accent)}
+@media(max-width:900px){.rnav{display:none}}
+@media(max-width:700px){.stats{grid-template-columns:1fr}.pair{grid-template-columns:1fr}.pair>div+div{border-left:0;border-top:1px dashed var(--line)}.bar{padding:0 12px}.runall{display:none}.spec{font-size:.6rem;padding:3px 8px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style></head><body>
+<header class="bar" id="bar"><span class="nm"><i>◆</i> Notebook · The application layer</span><button class="runall" id="runall">▶ Run all cells</button><span class="kernel"><span class="dot"></span><span id="kst">kernel idle</span></span><button class="tgl" id="tgl" aria-label="Toggle light and dark theme" title="Toggle theme">◐</button></header>
+<main class="nb">
+
+<section class="cell"><div class="md"><div class="chip" style="display:inline-block">OSI · Layer 7 · 6 min</div><h1>The application layer</h1><p class="lede">Layer 7 is where network software meets people: the protocols your apps speak, like HTTP, DNS and SMTP. This notebook mixes explanation with cells you can run.</p></div></section>
+
+<section class="cell" id="idea"><div class="md"><h2>The big idea</h2><p>Layer 7 sits at the top of the OSI model. It does not move bits. It defines the <b>language two programs use to talk</b> once the layers below have delivered the data.</p>
+<div class="stats"><div class="stat"><b>7</b><span>The top layer of the OSI model</span></div><div class="stat"><b>53</b><span>The port DNS listens on</span></div><div class="stat"><b>443</b><span>The default port for HTTPS</span></div></div></div></section>
+
+<section class="cell" id="c1"><div class="live"><div class="hd"><span class="t">1 · Resolve a name</span><span>DNS: names to addresses</span><button class="run" data-run="dns">▶ Run</button></div>
+<div class="ctl"><label>Name<select id="dname"><option>example.com</option><option>www.example.com</option><option>mail.example.com</option><option>api.example.org</option></select></label><label>Record<span class="tog" id="dtype"><button aria-pressed="true" data-t="A">A</button><button aria-pressed="false" data-t="MX">MX</button></span></label></div>
+<div class="diag"><svg viewBox="0 0 760 130" role="img" aria-label="DNS resolution path: client, resolver, root, TLD, authoritative server"><g id="dnodes"></g></svg></div>
+<div class="out" id="dout"><span class="ph">Press Run to watch a resolver walk the DNS tree.</span></div></div></section>
+
+<section class="cell" id="travel"><div class="md"><h2>How a request travels</h2><p>Name first, then a connection, then the layer-7 message itself. Build one below and see the exact text that goes over the wire.</p></div></section>
+
+<section class="cell" id="c2"><div class="live"><div class="hd"><span class="t">2 · Speak HTTP</span><span>request in, response out</span><button class="run" data-run="http">▶ Run</button></div>
+<div class="ctl"><label>Method<span class="tog" id="hm"><button aria-pressed="true">GET</button><button aria-pressed="false">POST</button><button aria-pressed="false">DELETE</button></span></label><label>Path<select id="hp"><option>/</option><option>/api/users</option><option>/admin</option><option>/missing</option><option>/old-page</option></select></label><label>Auth header<span class="tog" id="ha"><button aria-pressed="false">none</button><button aria-pressed="true">Bearer token</button></span></label></div>
+<div class="out pair" id="hout"><div class="ph">Request will appear here.</div><div class="ph">Response will appear here.</div></div></div></section>
+
+<section class="cell" id="protocols"><div class="md"><h2>Common protocols</h2><div class="tw"><table><thead><tr><th>Protocol</th><th>Port</th><th>Job</th></tr></thead><tbody>
+<tr><td>HTTP / HTTPS</td><td><code>80 / 443</code></td><td>Web pages and APIs</td></tr><tr><td>DNS</td><td><code>53</code></td><td>Names to addresses</td></tr><tr><td>SMTP</td><td><code>25 / 587</code></td><td>Sending email</td></tr><tr><td>SSH</td><td><code>22</code></td><td>Secure remote login</td></tr></tbody></table></div></div></section>
+
+<section class="cell" id="c3"><div class="live"><div class="hd"><span class="t">3 · Match the port</span><span>check your memory</span></div>
+<div class="quiz" id="quiz"></div><div class="score" id="score">0 / 4 correct</div></div></section>
+
+<section class="cell" id="recap"><div class="md"><h2>Recap</h2><ul class="check"><li>Layer 7 defines what messages mean, not how bits travel</li><li>Know the port and job of HTTP, DNS, SMTP and SSH</li><li>Debug top-down: name, connection, then request</li><li>Use <code>dig</code> and <code>curl -v</code> to see each step</li></ul></div></section>
+</main>
+<nav class="rnav" aria-label="Sections"><a href="#idea"><span>The big idea</span></a><a href="#travel"><span>How a request travels</span></a><a href="#protocols"><span>Common protocols</span></a><a href="#recap"><span>Recap</span></a></nav>
+<a class="spec" href="index.html">Layout 9 · Notebook · all layouts ↗</a>
+<script>
+(function(){
+var $=function(s,r){return(r||document).querySelector(s)},$$=function(s,r){return[].slice.call((r||document).querySelectorAll(s))};
+document.getElementById('tgl').onclick=function(){var d=document.documentElement,c=d.dataset.theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'),n=c==='dark'?'light':'dark';d.dataset.theme=n;try{localStorage.setItem('theme',n)}catch(e){}};
+var bar=$('#bar'),kst=$('#kst');
+function stamp(cell){cell.querySelector('.live').classList.add('ran')}
+function busy(on){bar.classList.toggle('busy',on);kst.textContent=on?'kernel busy':'kernel idle'}
+function tog(id,cb){var g=$(id);g.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;$$('button',g).forEach(function(x){x.setAttribute('aria-pressed',x===b)});cb&&cb(b)})}
+function val(id){var b=$('button[aria-pressed=true]',$(id));return b.textContent}
+var sleep=function(ms){return new Promise(function(r){setTimeout(r,matchMedia('(prefers-reduced-motion:reduce)').matches?0:ms)})};
+/* ---- cell 1: DNS ---- */
+var NODES=[['You','browser'],['Resolver','ISP / 1.1.1.1'],['Root','.'],['TLD','.com / .org'],['Authoritative','example.*']],g=$('#dnodes'),NS='http://www.w3.org/2000/svg';
+NODES.forEach(function(n,i){var x=30+i*150,e=document.createElementNS(NS,'g');e.setAttribute('class','nd');e.id='nd'+i;e.innerHTML='<rect x="'+x+'" y="34" width="110" height="62" rx="10"/><text x="'+(x+55)+'" y="60">'+n[0]+'</text><text x="'+(x+55)+'" y="78" class="s"><tspan style="font:11px ui-monospace,Menlo,monospace">'+n[1]+'</tspan></text>';g.appendChild(e);
+ if(i<4){var l=document.createElementNS(NS,'path');l.setAttribute('class','ln');l.id='ln'+i;l.setAttribute('d','M'+(x+110)+' 65H'+(x+150));g.appendChild(l)}});
+var DB={'example.com':{A:'203.0.113.7',MX:'10 mail.example.com.'},'www.example.com':{A:'203.0.113.7',MX:null},'mail.example.com':{A:'203.0.113.25',MX:null},'api.example.org':{A:'198.51.100.42',MX:null}};
+tog('#dtype');
+function runDns(){var c=$('#c1'),name=$('#dname').value,t=val('#dtype'),ans=DB[name][t],o=$('#dout');busy(true);o.innerHTML='';
+ $$('.nd').forEach(function(n){n.classList.remove('on','done')});$$('.ln').forEach(function(n){n.classList.remove('on')});
+ var log=['<span class="m">; asking your resolver for</span> '+name+' <span class="k">'+t+'</span>','<span class="m">; resolver → root: who handles ".'+name.split('.').pop()+'"?</span>','<span class="m">; root → TLD server for .'+name.split('.').pop()+'</span>','<span class="m">; TLD → authoritative name server for '+name.split('.').slice(-2).join('.')+'</span>'];
+ var i=0;return(async function(){for(i=0;i<5;i++){$('#nd'+i).classList.add('on');if(i)$('#ln'+(i-1)).classList.add('on');if(i<4)o.innerHTML+=log[i]+'\n';await sleep(520);$('#nd'+i).classList.remove('on');$('#nd'+i).classList.add('done');if(i)$('#ln'+(i-1)).classList.remove('on')}
+  o.innerHTML+=ans?'<span class="g">;; ANSWER</span> '+name+'. 300 IN '+t+' <b>'+ans+'</b>':'<span class="r">;; no '+t+' record for '+name+'</span> <span class="m">(NOERROR, empty answer)</span>';stamp(c);busy(false)})()}
+/* ---- cell 2: HTTP ---- */
+tog('#hm');tog('#ha');
+var RES={'/':[200,'OK','text/html','<html>…</html>'],'/api/users':[200,'OK','application/json','[{"id":1,"name":"Ada"}]'],'/admin':[403,'Forbidden','text/html','Forbidden'],'/missing':[404,'Not Found','text/html','Not Found'],'/old-page':[301,'Moved Permanently','text/html','']};
+function runHttp(){var c=$('#c2'),m=val('#hm'),p=$('#hp').value,auth=val('#ha')!=='none',r=RES[p].slice(),loc='';
+ if(m==='POST'&&p==='/api/users')r=[201,'Created','application/json','{"id":2}'];
+ else if(m!=='GET'&&p!=='/api/users')r=[405,'Method Not Allowed','text/plain','Method Not Allowed'];
+ else if(m==='DELETE'&&p==='/api/users')r=auth?[204,'No Content','','']:[401,'Unauthorized','application/json','{"error":"token required"}'];
+ else if(p==='/admin'&&auth)r=[200,'OK','text/html','<html>admin</html>'];
+ else if(p==='/api/users'&&m==='GET'&&!auth)r=[401,'Unauthorized','application/json','{"error":"token required"}'];
+ if(r[0]===301)loc='location: /new-page\n';
+ var cls=r[0]>=400?'e':r[0]>=300?'w':'',req='<span class="k">'+m+'</span> '+p+' HTTP/1.1\nhost: example.com\naccept: */*\n'+(auth?'authorization: Bearer ••••\n':'')+(m==='POST'?'content-type: application/json\n\n{"name":"Grace"}':'');
+ busy(true);$('#hout').innerHTML='<div class="ph">sending…</div><div class="ph">waiting…</div>';
+ setTimeout(function(){$('#hout').innerHTML='<div>'+req+'</div><div>HTTP/1.1 <span class="stcode '+cls+'">'+r[0]+'</span> '+r[1]+'\n'+(r[2]?'content-type: '+r[2]+'\n':'')+loc+'\n<span class="m">'+r[3].replace(/</g,'&lt;')+'</span></div>';stamp(c);busy(false)},matchMedia('(prefers-reduced-motion:reduce)').matches?0:350)}
+/* ---- cell 3: quiz ---- */
+var Q=[['HTTPS','443',['22','443','53']],['DNS','53',['53','25','80']],['SSH','22',['22','587','443']],['SMTP (submission)','587',['80','587','53']]],ok=0,qz=$('#quiz');
+Q.forEach(function(q){var d=document.createElement('div');d.className='q';d.innerHTML='<b>'+q[0]+'</b><div class="opts">'+q[2].map(function(o){return'<button>'+o+'</button>'}).join('')+'</div>';
+ d.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;if(b.textContent===q[1]){b.className='good';d.classList.add('ok');ok++;$('#score').textContent=ok+' / 4 correct'+(ok===4?' — nicely done':'');stamp($('#c3'))}else b.className='no'});qz.appendChild(d)});
+$$('[data-run]').forEach(function(b){b.onclick=function(){b.dataset.run==='dns'?runDns():runHttp()}});
+$('#runall').onclick=async function(){await runDns();runHttp()};
+var rl=$$('.rnav a'),secs=rl.map(function(a){return $(a.getAttribute('href'))});
+function spy(){var y=innerHeight*.4,k=0;secs.forEach(function(e,i){if(e.getBoundingClientRect().top<=y)k=i});if(innerHeight+scrollY>=document.documentElement.scrollHeight-4)k=secs.length-1;rl.forEach(function(a,i){a.classList.toggle('on',i===k);i===k?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current')})}
+addEventListener('scroll',spy,{passive:true});spy();
+})();
+</script></body></html>
