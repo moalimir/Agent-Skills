@@ -1,0 +1,834 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Layout 19 · Guided Practice</title>
+<meta name="description" content="The application layer taught with worked examples that fade into guided practice. Light and dark themes.">
+<script>(function(){try{var q=location.search.match(/theme=(light|dark)/),t=q?q[1]:localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch(e){}})()</script>
+<style>
+:root{color-scheme:light dark;
+--sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Helvetica,Arial,sans-serif;
+--mono:"SF Mono",ui-monospace,Menlo,Consolas,monospace;
+--bg:#f6f6f2;--panel:#ffffff;--tint:#f0f1ee;--ink:#1c2024;--muted:#5a636c;--line:#dcdfe2;
+--accent:#0e6670;--accent-soft:#e0f0f1;--on-accent:#ffffff;
+--warm:#9a5a0c;--warm-soft:#fbf0de;--ok:#23764a;--ok-soft:#e2f3e9;--bad:#a93a2a;--bad-soft:#fbe9e5;
+--code:#f1f3f3;--shadow:0 1px 2px rgba(20,30,40,.06)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){
+--bg:#0f1316;--panel:#161b1f;--tint:#1c2227;--ink:#e5e8eb;--muted:#9aa4ad;--line:#29313a;
+--accent:#62c4cd;--accent-soft:#13343a;--on-accent:#06191c;
+--warm:#e8a860;--warm-soft:#2d2215;--ok:#70d09a;--ok-soft:#14301f;--bad:#f2917f;--bad-soft:#35191a;
+--code:#0c1013;--shadow:none}}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark;
+--bg:#0f1316;--panel:#161b1f;--tint:#1c2227;--ink:#e5e8eb;--muted:#9aa4ad;--line:#29313a;
+--accent:#62c4cd;--accent-soft:#13343a;--on-accent:#06191c;
+--warm:#e8a860;--warm-soft:#2d2215;--ok:#70d09a;--ok-soft:#14301f;--bad:#f2917f;--bad-soft:#35191a;
+--code:#0c1013;--shadow:none}
+
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font:16.5px/1.7 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:var(--accent)}
+code,pre,.mono{font-family:var(--mono)}
+code{font-size:.86em;background:var(--code);border:1px solid var(--line);padding:.05em .35em;border-radius:4px}
+h1,h2,h3{line-height:1.2;letter-spacing:-.01em}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+
+.wrap{display:grid;grid-template-columns:232px minmax(0,860px);gap:56px;max-width:1152px;margin:0 auto;padding:0 32px}
+
+/* sidebar */
+.side{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;padding:36px 0 28px}
+.brand{font:700 .78rem var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+.brand span{display:block;font:600 1.05rem var(--sans);letter-spacing:0;text-transform:none;color:var(--ink);margin-top:4px;line-height:1.3}
+.nav{margin-top:28px}
+.nav ol{list-style:none;padding:0;border-left:1px solid var(--line)}
+.nav a{display:grid;grid-template-columns:26px 1fr;padding:7px 0 7px 14px;margin-left:-1px;border-left:2px solid transparent;color:var(--muted);text-decoration:none;font-size:.93rem;line-height:1.4}
+.nav a b{font:600 .75rem var(--mono);padding-top:2px}
+.nav a:hover{color:var(--ink)}
+.nav a[aria-current]{color:var(--ink);border-left-color:var(--accent);font-weight:600}
+.nav a[aria-current] b{color:var(--accent)}
+.legend{margin-top:auto;border-top:1px solid var(--line);padding-top:18px;font-size:.8rem;color:var(--muted);line-height:1.5}
+.legend div{display:flex;align-items:center;gap:8px;margin-bottom:5px}
+.sw{width:10px;height:10px;border-radius:3px;flex:none}
+.sw.w{background:var(--accent)}.sw.f{background:var(--warm)}.sw.c{background:var(--muted)}
+#tgl{margin-top:14px;align-self:flex-start;font:600 .82rem var(--sans);color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px 14px;cursor:pointer}
+#tgl:hover{border-color:var(--accent)}
+
+/* main */
+main{padding:36px 0 120px;min-width:0}
+.eyebrow{font:700 .78rem var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+h1{font-size:2.5rem;margin:10px 0 14px}
+.lede{font-size:1.15rem;color:var(--muted);max-width:40em}
+section.sec{padding-top:72px;scroll-margin-top:0}
+section.sec:first-of-type{padding-top:40px}
+h2{font-size:1.7rem;margin-bottom:6px;display:flex;align-items:baseline;gap:12px}
+h2 .no{font:700 .9rem var(--mono);color:var(--accent)}
+h3{font-size:1.1rem}
+.sec>p,.prose p{margin-top:14px;max-width:44em}
+.sec>p:first-of-type{margin-top:8px}
+.note{font-size:.85rem;color:var(--muted);margin-top:12px}
+
+/* three-stage strip */
+.stages{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-top:28px;border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden;box-shadow:var(--shadow)}
+.stage{padding:18px 20px;border-left:1px solid var(--line);position:relative}
+.stage:first-child{border-left:0}
+.stage h3{font-size:.98rem;margin:8px 0 4px}
+.stage p{font-size:.88rem;color:var(--muted);line-height:1.55}
+.stage.w{--k:var(--accent)}.stage.f{--k:var(--warm)}.stage.c{--k:var(--muted)}
+.stage::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--k)}
+
+/* panels */
+.panel{--k:var(--accent);--ks:var(--accent-soft);border:1px solid var(--line);border-radius:12px;background:var(--panel);margin:30px 0 0;overflow:hidden;box-shadow:var(--shadow);border-top:3px solid var(--k)}
+.panel.faded{--k:var(--warm);--ks:var(--warm-soft)}
+.panel.check{--k:var(--muted);--ks:var(--tint)}
+.phead,.panel>summary{display:flex;align-items:center;gap:12px;padding:13px 20px;background:var(--ks)}
+.panel>summary{list-style:none;cursor:pointer}
+.panel>summary::-webkit-details-marker{display:none}
+.panel>summary::after{content:"";margin-left:6px;width:8px;height:8px;border-right:2px solid var(--k);border-bottom:2px solid var(--k);transform:rotate(45deg);margin-top:-4px;transition:transform .15s;flex:none}
+.panel[open]>summary::after{transform:rotate(-135deg);margin-top:4px}
+.panel>summary:hover{filter:brightness(.98)}
+.tag{font:700 .7rem var(--mono);letter-spacing:.09em;text-transform:uppercase;color:var(--k);border:1.5px solid var(--k);border-radius:4px;padding:2px 7px;white-space:nowrap;flex:none}
+.ptitle{font-weight:600;font-size:1rem;flex:1}
+.support{display:inline-flex;align-items:center;gap:4px;font:600 .75rem var(--sans);color:var(--muted);white-space:nowrap}
+.support i{width:8px;height:8px;border-radius:50%;border:1.5px solid var(--k)}
+.support i.on{background:var(--k)}
+.support span{margin-left:4px}
+.pbody{padding:20px 22px 22px}
+.pbody>p{margin:0 0 14px;font-size:.97rem;max-width:42em}
+.hint{font-size:.82rem;color:var(--muted);margin:14px 0 6px}
+
+/* figures */
+.fig{border:1px solid var(--line);border-radius:8px;background:var(--code);overflow:hidden}
+.code .lab{font:700 .68rem var(--mono);letter-spacing:.09em;text-transform:uppercase;color:var(--muted);padding:10px 14px 4px}
+.code .lab+.cl{margin-top:0}
+.cl{font:13.5px/1.7 var(--mono);white-space:pre;padding:0 14px;border-left:3px solid transparent;min-height:1.7em}
+.cl.on{background:var(--accent-soft);border-left-color:var(--accent)}
+.cl .k{color:var(--accent)}.cl .c{color:var(--muted)}
+.code hr{border:0;border-top:1px solid var(--line);margin:8px 0 0}
+.code .lab:not(:first-child){margin-top:2px}
+.svgfig{background:var(--panel);padding:10px 8px}
+svg text{font-family:var(--sans)}
+.svgfig svg{display:block;width:100%;height:auto}
+.t{fill:var(--ink);font-size:13px}.ts{fill:var(--muted);font-size:11.5px}.tb{fill:var(--ink);font-size:13px;font-weight:600}.tm{font-family:var(--mono)!important;fill:var(--muted);font-size:11.5px;font-weight:600}
+.r{fill:var(--tint);stroke:var(--line);stroke-width:1.2}
+.r7{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.6}
+.r7t{fill:var(--accent);font-size:13px;font-weight:700}
+#dnsfig g[data-s]{color:var(--muted);opacity:.6;transition:opacity .15s}
+#dnsfig g[data-s].on{color:var(--accent);opacity:1}
+#dnsfig .ln{stroke:currentColor;stroke-width:1.8;fill:none}
+#dnsfig .ah{fill:currentColor}
+#dnsfig .bd{fill:currentColor}
+#dnsfig .bt{fill:var(--bg);font-size:11px;font-weight:700;text-anchor:middle}
+#dnsfig g[data-s] .r{stroke:currentColor}
+#dnsfig .cap{fill:currentColor;font-size:11.5px;font-weight:600}
+
+/* encapsulation figure */
+.encap{display:grid;grid-template-columns:1fr 1.25fr 1fr 1.7fr .9fr;gap:4px;padding:14px;background:var(--panel)}
+.eb{border:1px solid var(--line);background:var(--tint);border-radius:6px;padding:8px 10px;font-size:.82rem;line-height:1.35;transition:background .15s,border-color .15s}
+.eb b{display:block;font-size:.84rem}.eb small{color:var(--muted);font:.74rem var(--mono)}
+.bar{border-radius:5px;font:700 .72rem var(--mono);letter-spacing:.04em;text-transform:uppercase;color:var(--muted);border:1px dashed var(--line);padding:3px 10px;text-align:center}
+.encap .on{background:var(--accent-soft);border-color:var(--accent);border-style:solid;color:var(--ink)}
+.encap .bar.on{color:var(--accent)}
+
+/* tables */
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th{font:700 .72rem var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--muted);text-align:left;padding:8px 12px;border-bottom:1px solid var(--line)}
+td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.5}
+tr:last-child td{border-bottom:0}
+.timeline tr.on td{background:var(--accent-soft)}
+.timeline td:first-child{font-family:var(--mono);white-space:nowrap;font-size:.82rem}
+.timeline td code{display:inline-block;margin:1px 0;white-space:nowrap}
+.ref{margin-top:18px;border:1px solid var(--line);border-radius:10px;background:var(--panel);overflow:hidden}
+.ref td:first-child{white-space:nowrap}
+.ref td code{background:var(--code)}
+.cls td:first-child{font:700 .95rem var(--mono);color:var(--accent);white-space:nowrap;width:70px}
+
+/* steps */
+.steps{list-style:none;padding:0;margin:18px 0 0;display:grid;gap:8px}
+.steps>li{display:grid;grid-template-columns:34px 1fr;gap:12px;padding:11px 12px;border:1px solid transparent;border-radius:8px;transition:background .15s,border-color .15s}
+.steps>li.on{background:var(--ks);border-color:var(--k)}
+.n{width:26px;height:26px;border-radius:50%;background:var(--k);color:var(--on-accent);display:grid;place-items:center;font:700 .8rem var(--mono);margin-top:1px}
+.panel.faded .n{color:var(--bg)}
+.sb{display:block;width:100%;text-align:left;background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;font-weight:650}
+.steps>li>div>p{margin-top:3px;font-size:.93rem;color:var(--muted);line-height:1.6}
+.steps>li>div>p strong{color:var(--ink);font-weight:600}
+.steps>li.done .n{background:transparent;color:var(--k);border:1.5px solid var(--k)}
+.steps>li.open{border:1.5px dashed var(--k);background:transparent}
+.steps>li.open .n{background:transparent;color:var(--k);border:1.5px dashed var(--k)}
+.steps>li.open.solved{border-style:solid;background:var(--ks)}
+.steps>li.open.solved .n{background:var(--k);color:var(--bg);border-style:solid}
+.steps>li .ttl{font-weight:650}
+.steps>li.done .ttl::after{content:" · solved for you";font-weight:500;color:var(--muted);font-size:.8rem}
+
+/* choices */
+.q .prompt{margin:4px 0 10px;font-size:.95rem;color:var(--ink)}
+.choices{display:grid;gap:6px;counter-reset:c}
+.choices button{counter-increment:c;display:block;position:relative;padding-left:44px!important;text-align:left;font:inherit;font-size:.93rem;line-height:1.45;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:9px 12px;cursor:pointer}
+.choices button code{background:none;border:0;padding:0}
+.choices button::before{position:absolute;left:14px;content:counter(c,upper-alpha);font:700 .8rem var(--mono);color:var(--muted);padding-top:1px}
+.choices button:hover{border-color:var(--k);background:var(--ks)}
+.q.done .choices button{cursor:default}
+.q.done .choices button:hover{background:var(--panel);border-color:var(--line)}
+.choices button.right{border-color:var(--ok);background:var(--ok-soft)}
+.choices button.right::before{content:"✓";color:var(--ok)}
+.choices button.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.choices button.wrong::before{content:"✕";color:var(--bad)}
+.why{margin-top:14px;border-top:1px solid var(--line);padding-top:12px;font-size:.9rem}
+.why[hidden]{display:none}
+.why ul{list-style:none;padding:0;display:grid;gap:7px}
+.why li{padding:8px 12px;border-radius:7px;border:1px solid var(--line);line-height:1.55;color:var(--muted)}
+.why li b{color:var(--ink)}
+.why li.right{border-color:var(--ok);background:var(--ok-soft);color:var(--ink)}
+.why li.right::before{content:"Correct. ";color:var(--ok);font-weight:700}
+.why li.pick:not(.right){border-color:var(--bad);background:var(--bad-soft);color:var(--ink)}
+.why li.pick:not(.right)::before{content:"Your pick, not quite. ";color:var(--bad);font-weight:700}
+.take{margin-top:12px;color:var(--ink);font-weight:500}
+.take b{color:var(--k)}
+.reset{margin-top:10px;font:600 .8rem var(--sans);background:none;border:1px solid var(--line);border-radius:999px;padding:4px 12px;color:var(--muted);cursor:pointer}
+.reset:hover{color:var(--ink);border-color:var(--k)}
+
+/* recap */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:18px;align-items:start}
+.ladder{list-style:none;padding:0;margin:18px 0 0;counter-reset:l;display:grid;gap:8px}
+.ladder li{counter-increment:l;display:grid;grid-template-columns:30px 1fr;gap:10px;border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:11px 14px;font-size:.92rem;line-height:1.55}
+.ladder li::before{content:counter(l);font:700 .85rem var(--mono);color:var(--accent);padding-top:1px}
+.ladder b{display:block}.ladder span{color:var(--muted)}
+.keep{margin-top:18px;padding-left:20px;max-width:44em}
+.keep li{margin-top:6px}
+
+.spec{position:fixed;right:12px;bottom:12px;z-index:9;font:600 .78rem var(--sans);color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px 12px;text-decoration:none;box-shadow:var(--shadow)}
+.spec:hover{border-color:var(--accent);color:var(--accent)}
+
+@media(max-width:900px){.wrap{grid-template-columns:1fr}.side{position:static;height:auto}.stages,.grid2{grid-template-columns:1fr}.stage{border-left:0;border-top:1px solid var(--line)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<aside class="side">
+  <div class="brand">Guided practice<span>The application layer (OSI layer 7)</span></div>
+  <nav class="nav" aria-label="Sections">
+    <ol>
+      <li><a href="#start"><b>00</b>How this works</a></li>
+      <li><a href="#stack"><b>01</b>The stack and layer 7</a></li>
+      <li><a href="#http"><b>02</b>Reading an HTTP exchange</a></li>
+      <li><a href="#dns"><b>03</b>Tracing a DNS lookup</a></li>
+      <li><a href="#status"><b>04</b>Decoding status codes</a></li>
+      <li><a href="#cache"><b>05</b>Caching decisions</a></li>
+      <li><a href="#recap"><b>06</b>Recap and reference</a></li>
+    </ol>
+  </nav>
+  <div class="legend" aria-label="Panel colours">
+    <div><i class="sw w"></i>Worked example</div>
+    <div><i class="sw f"></i>Now you try</div>
+    <div><i class="sw c"></i>Check yourself</div>
+    <button id="tgl" type="button" aria-label="Toggle light and dark theme">Toggle theme</button>
+  </div>
+</aside>
+
+<main id="top">
+
+<section class="sec" id="start" aria-labelledby="h-start">
+  <p class="eyebrow">Tutorial · beginner</p>
+  <h1 id="h-start">The application layer, worked through</h1>
+  <p class="lede">Layer 7 is the language two programs speak across a network. You will learn it the way engineers learn procedures: watch a complete example first, finish one yourself with a step missing, then check yourself with no scaffolding.</p>
+
+  <div class="stages">
+    <div class="stage w"><span class="support" style="--k:var(--accent)"><i class="on"></i><i class="on"></i><i class="on"></i><span>Full support</span></span><h3>1 · Worked example</h3><p>Every step is shown and annotated. Select a step to see where it appears in the figure.</p></div>
+    <div class="stage f"><span class="support" style="--k:var(--warm)"><i class="on"></i><i class="on"></i><i></i><span>Partial support</span></span><h3>2 · Now you try</h3><p>Same layout, same method, one step left. You choose, then the reasoning is revealed.</p></div>
+    <div class="stage c"><span class="support" style="--k:var(--muted)"><i></i><i></i><i></i><span>Independent</span></span><h3>3 · Check yourself</h3><p>A fresh question with no hints. Collapsed until you want it.</p></div>
+  </div>
+  <p class="note">All addresses are documentation ranges (203.0.113.7, 192.0.2.80) and all domains are examples. Traces and timings are simulated and illustrative. Nothing here needs prior networking knowledge beyond knowing what a website and an IP address are.</p>
+</section>
+
+<!-- 1 STACK -->
+<section class="sec" id="stack" aria-labelledby="h-stack">
+  <h2 id="h-stack"><span class="no">01</span>The stack and layer 7</h2>
+  <p>The OSI model describes networking as seven layers. Each layer uses the one below it and serves the one above. Layer 7, the <strong>application layer</strong>, sits on top and defines the <em>language</em> two programs speak: which messages exist, what they mean, and in what order. HTTP, DNS, SMTP and SSH are all layer-7 protocols.</p>
+  <p>"Application" means the protocol an application speaks, not the application itself. Your browser is the app; HTTP is its protocol. The internet's TCP/IP model folds OSI layers 5 to 7 into one "application" layer, which is the view this page uses.</p>
+
+  <div class="fig svgfig" style="margin-top:22px">
+  <svg viewBox="0 0 760 310" role="img" aria-labelledby="stk-t">
+    <title id="stk-t">The seven OSI layers beside the four-layer TCP/IP model. OSI layers 5 to 7 map to TCP/IP Application, 4 to Transport, 3 to Internet, 1 and 2 to Link. Layer 7 is highlighted.</title>
+    <text class="tm" x="20" y="20">OSI MODEL</text><text class="tm" x="320" y="20">TCP/IP MODEL</text><text class="tm" x="530" y="20">WHAT IT ADDS / EXAMPLES</text>
+    <rect class="r7" x="20" y="34" width="270" height="34" rx="6"/><text class="r7t" x="34" y="56">7  Application</text>
+    <rect class="r" x="20" y="72" width="270" height="34" rx="6"/><text class="t" x="34" y="94"><tspan class="ts">6</tspan>  Presentation</text>
+    <rect class="r" x="20" y="110" width="270" height="34" rx="6"/><text class="t" x="34" y="132"><tspan class="ts">5</tspan>  Session</text>
+    <rect class="r" x="20" y="148" width="270" height="34" rx="6"/><text class="t" x="34" y="170"><tspan class="ts">4</tspan>  Transport</text>
+    <rect class="r" x="20" y="186" width="270" height="34" rx="6"/><text class="t" x="34" y="208"><tspan class="ts">3</tspan>  Network</text>
+    <rect class="r" x="20" y="224" width="270" height="34" rx="6"/><text class="t" x="34" y="246"><tspan class="ts">2</tspan>  Data link</text>
+    <rect class="r" x="20" y="262" width="270" height="34" rx="6"/><text class="t" x="34" y="284"><tspan class="ts">1</tspan>  Physical</text>
+    <rect class="r7" x="320" y="34" width="190" height="110" rx="6"/><text class="r7t" x="335" y="94">Application (5–7)</text>
+    <rect class="r" x="320" y="148" width="190" height="34" rx="6"/><text class="t" x="335" y="170">Transport</text>
+    <rect class="r" x="320" y="186" width="190" height="34" rx="6"/><text class="t" x="335" y="208">Internet</text>
+    <rect class="r" x="320" y="224" width="190" height="72" rx="6"/><text class="t" x="335" y="264">Link (1–2)</text>
+    <text class="tb" x="530" y="94" style="fill:var(--accent)">HTTP · DNS · SMTP · SSH</text>
+    <text class="ts" x="530" y="170">TCP · UDP, add ports</text>
+    <text class="ts" x="530" y="208">IP, adds addresses</text>
+    <text class="ts" x="530" y="264">Ethernet · Wi-Fi, hardware addresses</text>
+  </svg>
+  </div>
+  <p class="note">The seven rows are the OSI reference model; the right column is the TCP/IP model the internet actually uses. Layers 5 and 6 rarely exist as separate things in practice.</p>
+
+  <p style="margin-top:22px"><strong>Encapsulation</strong> is how the layers cooperate. Layer 7 hands its message down, and each layer below wraps it with a header of its own. The receiver unwraps in reverse. Study one full trip, then finish a second one yourself.</p>
+
+  <div class="panel worked worked-js" role="group" aria-labelledby="w-encap">
+    <div class="phead"><span class="tag">Worked example</span><h3 class="ptitle" id="w-encap">Follow one HTTP request down the sending stack</h3><span class="support"><i class="on"></i><i class="on"></i><i class="on"></i><span>Full support</span></span></div>
+    <div class="pbody">
+      <div class="fig">
+        <div class="encap" role="img" aria-label="Boxes showing an Ethernet header, IP header, TCP header, the HTTP message, and an Ethernet trailer, with bars below marking the segment, packet and frame.">
+          <div class="eb" data-s="4"><b>Ethernet header</b><small>hardware addrs</small></div>
+          <div class="eb" data-s="3"><b>IP header</b><small>192.0.2.80 → 203.0.113.7</small></div>
+          <div class="eb" data-s="2"><b>TCP header</b><small>ports 49152 → 80</small></div>
+          <div class="eb" data-s="1"><b>HTTP message</b><small>GET /products/42 …</small></div>
+          <div class="eb" data-s="4"><b>Trailer</b><small>checksum</small></div>
+          <div class="bar" data-s="2" style="grid-column:3/5;grid-row:2">segment</div>
+          <div class="bar" data-s="3" style="grid-column:2/5;grid-row:3">packet</div>
+          <div class="bar" data-s="4" style="grid-column:1/6;grid-row:4">frame</div>
+        </div>
+      </div>
+      <p class="hint">Select a step to highlight it in the figure.</p>
+      <ol class="steps">
+        <li data-s="1" class="on"><span class="n">1</span><div><button class="sb" type="button" aria-pressed="true">The application writes its message</button><p><strong>Layer 7.</strong> The browser builds an HTTP request as plain text. This is the data. It knows nothing about ports, routes or cables.</p></div></li>
+        <li data-s="2"><span class="n">2</span><div><button class="sb" type="button" aria-pressed="false">Transport adds ports</button><p><strong>TCP (or UDP).</strong> A header names the source port (49152, picked by the OS) and destination port (80, the web server's). Ports say <em>which program</em> on the machine gets the data. This wrapped unit is a <strong>segment</strong>.</p></div></li>
+        <li data-s="3"><span class="n">3</span><div><button class="sb" type="button" aria-pressed="false">Network adds IP addresses</button><p><strong>IP.</strong> A header names the sending machine (192.0.2.80) and the destination (203.0.113.7). Addresses say <em>which machine</em>. This unit is a <strong>packet</strong>.</p></div></li>
+        <li data-s="4"><span class="n">4</span><div><button class="sb" type="button" aria-pressed="false">Link adds hardware addresses</button><p><strong>Ethernet or Wi-Fi.</strong> A header with the next device's hardware (MAC) address, plus a trailing checksum. Hardware addresses only matter for the next hop. This unit is a <strong>frame</strong>.</p></div></li>
+      </ol>
+      <p class="note">The receiver reverses the process: strip the frame, then the packet header, then the segment header, and hand the HTTP text to the web server. Because layer 7 never sees the medium, the same HTTP works over Wi-Fi, fibre or 5G.</p>
+    </div>
+  </div>
+
+  <details class="panel faded">
+    <summary><span class="tag">Now you try</span><span class="ptitle">The reply travels back up: finish step 3</span><span class="support"><i class="on"></i><i class="on"></i><i></i><span>Partial support</span></span></summary>
+    <div class="pbody">
+      <p>The server now sends its HTTP response to the client. Same method as above, different direction.</p>
+      <ol class="steps">
+        <li class="done"><span class="n">1</span><div><span class="ttl">The application writes its message</span><p>The web server produces the response text, <code>HTTP/1.1 200 OK …</code>. Still just layer 7 data.</p></div></li>
+        <li class="done"><span class="n">2</span><div><span class="ttl">Transport adds ports</span><p>Source port 80, destination port 49152, so the reply reaches the browser's connection. This is the segment.</p></div></li>
+        <li class="open"><span class="n">3</span><div>
+          <div class="q" data-answer="b">
+            <p class="prompt"><strong>Your step.</strong> Which layer now adds the source and destination IP addresses, and what is the wrapped unit called?</p>
+            <div class="choices" role="group" aria-label="Choose one answer">
+              <button type="button" data-k="a">Transport layer, a segment</button>
+              <button type="button" data-k="b">Network layer, a packet</button>
+              <button type="button" data-k="c">Link layer, a frame</button>
+              <button type="button" data-k="d">Application layer, a message</button>
+            </div>
+            <div class="why" hidden aria-live="polite">
+              <ul>
+                <li data-k="a"><b>Transport, segment.</b> Transport already did its job in step 2: ports, producing the segment.</li>
+                <li data-k="b"><b>Network, packet.</b> IP adds addresses that identify machines, and the result is a packet. The pattern matches step 3 of the worked example.</li>
+                <li data-k="c"><b>Link, frame.</b> That is the next step. Link adds hardware addresses and a trailer, not IP addresses.</li>
+                <li data-k="d"><b>Application, message.</b> Layer 7 is where the response text came from. It never adds addresses.</li>
+              </ul>
+              <p class="take"><b>Takeaway.</b> Ports then addresses then hardware addresses: segment, packet, frame, going down.</p>
+              <button class="reset" type="button">Try again</button>
+            </div>
+          </div>
+        </div></li>
+      </ol>
+    </div>
+  </details>
+
+  <details class="panel check">
+    <summary><span class="tag">Check yourself</span><span class="ptitle">Why does one HTTP stay the same across Wi-Fi, fibre and 5G?</span><span class="support"><i></i><i></i><i></i><span>Independent</span></span></summary>
+    <div class="pbody">
+      <div class="q" data-answer="c">
+        <p class="prompt">A laptop moves from Wi-Fi to a phone hotspot. The browser keeps speaking HTTP exactly as before. Why?</p>
+        <div class="choices" role="group" aria-label="Choose one answer">
+          <button type="button" data-k="a">HTTP detects the medium and rewrites itself for each one</button>
+          <button type="button" data-k="b">Wi-Fi and 5G are really the same technology underneath</button>
+          <button type="button" data-k="c">Lower layers handle the medium; layer 7 only hands down a message and never sees it</button>
+        </div>
+        <div class="why" hidden aria-live="polite">
+          <ul>
+            <li data-k="a"><b>HTTP adapts.</b> It does not. HTTP has no idea what carries it.</li>
+            <li data-k="b"><b>Same technology.</b> They differ a lot. That is exactly why the link layer exists, to hide the difference.</li>
+            <li data-k="c"><b>Layered separation.</b> Each layer only talks to its neighbours. Only the link layer (and physical layer) change when the medium does.</li>
+          </ul>
+          <p class="take"><b>Takeaway.</b> Layering lets the top change without caring about the bottom.</p>
+          <button class="reset" type="button">Try again</button>
+        </div>
+      </div>
+    </div>
+  </details>
+</section>
+
+<!-- 2 HTTP -->
+<section class="sec" id="http" aria-labelledby="h-http">
+  <h2 id="h-http"><span class="no">02</span>Reading an HTTP exchange</h2>
+  <p>HTTP is request and response. A <strong>request</strong> is a method, a target and a version, then headers, a blank line, and an optional body. A <strong>response</strong> is a status line, headers, a blank line and a body. Once you can segment a message into those parts, any exchange is readable.</p>
+
+  <div class="panel worked" role="group" aria-labelledby="w-http">
+    <div class="phead"><span class="tag">Worked example</span><h3 class="ptitle" id="w-http">Read a complete page fetch, line by line</h3><span class="support"><i class="on"></i><i class="on"></i><i class="on"></i><span>Full support</span></span></div>
+    <div class="pbody">
+      <div class="fig code" role="group" aria-label="An HTTP request and its response">
+        <div class="lab">Request · client to server</div>
+        <div class="cl" data-s="1"><span class="k">GET</span> /products/42 HTTP/1.1</div>
+        <div class="cl" data-s="2"><span class="k">Host:</span> shop.example</div>
+        <div class="cl" data-s="3"><span class="k">Accept:</span> text/html</div>
+        <div class="cl" data-s="3"> </div>
+        <hr>
+        <div class="lab">Response · server to client</div>
+        <div class="cl" data-s="4">HTTP/1.1 <span class="k">200 OK</span></div>
+        <div class="cl" data-s="5"><span class="k">Content-Type:</span> text/html; charset=utf-8</div>
+        <div class="cl" data-s="5"><span class="k">Content-Length:</span> 1256</div>
+        <div class="cl" data-s="6"><span class="k">Set-Cookie:</span> session=abc123; HttpOnly</div>
+        <div class="cl" data-s="7"> </div>
+        <div class="cl" data-s="7">&lt;!doctype html&gt;&lt;html&gt;… <span class="c">(1256 bytes of page)</span></div>
+        <div style="height:8px"></div>
+      </div>
+      <p class="note" style="margin-top:8px">Illustrative values; the body is abbreviated.</p>
+      <p class="hint">Select a step to highlight its lines.</p>
+      <ol class="steps">
+        <li data-s="1" class="on"><span class="n">1</span><div><button class="sb" type="button" aria-pressed="true">Request line: what to do, to what</button><p>Three parts: <strong>method</strong> <code>GET</code> (read, safe, idempotent), <strong>target</strong> <code>/products/42</code>, and <strong>version</strong> <code>HTTP/1.1</code>.</p></div></li>
+        <li data-s="2"><span class="n">2</span><div><button class="sb" type="button" aria-pressed="false">Host header: which site</button><p>One server can host many sites on a single IP address. <code>Host</code> says which one this request is for.</p></div></li>
+        <li data-s="3"><span class="n">3</span><div><button class="sb" type="button" aria-pressed="false">More headers, then a blank line</button><p><code>Accept</code> states what the client can handle. The empty line ends the headers. A GET has no body, so the request ends here.</p></div></li>
+        <li data-s="4"><span class="n">4</span><div><button class="sb" type="button" aria-pressed="false">Status line: how it went</button><p>Version, then a three-digit <strong>status code</strong> and a short reason. <code>200</code> starts with 2: success.</p></div></li>
+        <li data-s="5"><span class="n">5</span><div><button class="sb" type="button" aria-pressed="false">Describing the body</button><p><code>Content-Type</code> says how to interpret the bytes (HTML, UTF-8). <code>Content-Length</code> says how many there are.</p></div></li>
+        <li data-s="6"><span class="n">6</span><div><button class="sb" type="button" aria-pressed="false">Set-Cookie: adding memory</button><p>HTTP is <strong>stateless</strong>: each request stands alone. The server asks the client to remember <code>session=abc123</code>, and the client will send it back.</p></div></li>
+        <li data-s="7"><span class="n">7</span><div><button class="sb" type="button" aria-pressed="false">Blank line, then the body</button><p>The empty line ends the headers; everything after it is the body, here the HTML for the browser to render.</p></div></li>
+      </ol>
+    </div>
+  </div>
+
+  <details class="panel faded">
+    <summary><span class="tag">Now you try</span><span class="ptitle">The next request: finish step 3</span><span class="support"><i class="on"></i><i class="on"></i><i></i><span>Partial support</span></span></summary>
+    <div class="pbody">
+      <p>The browser now fetches the cart. Its request starts like this, with one header missing:</p>
+      <div class="fig code" style="margin-bottom:6px"><div class="lab">Request · client to server</div><div class="cl"><span class="k">GET</span> /cart HTTP/1.1</div><div class="cl"><span class="k">Host:</span> shop.example</div><div class="cl"><span class="c">… one header missing …</span></div><div class="cl"> </div><div style="height:6px"></div></div>
+      <ol class="steps">
+        <li class="done"><span class="n">1</span><div><span class="ttl">Request line</span><p>Method <code>GET</code> reads a page, target <code>/cart</code>.</p></div></li>
+        <li class="done"><span class="n">2</span><div><span class="ttl">Host header</span><p><code>shop.example</code> picks the site.</p></div></li>
+        <li class="open"><span class="n">3</span><div>
+          <div class="q" data-answer="a">
+            <p class="prompt"><strong>Your step.</strong> The server must know this is the same visitor who just received <code>Set-Cookie: session=abc123</code>. Which header does the browser add?</p>
+            <div class="choices" role="group" aria-label="Choose one answer">
+              <button type="button" data-k="a"><code>Cookie: session=abc123</code></button>
+              <button type="button" data-k="b"><code>Set-Cookie: session=abc123</code></button>
+              <button type="button" data-k="c"><code>Accept: session=abc123</code></button>
+            </div>
+            <div class="why" hidden aria-live="polite">
+              <ul>
+                <li data-k="a"><b>Cookie.</b> The client echoes back what the server stored with Set-Cookie. That is how a stateless protocol appears to remember you.</li>
+                <li data-k="b"><b>Set-Cookie.</b> That is the server's header, used in responses. Clients send <code>Cookie</code> instead.</li>
+                <li data-k="c"><b>Accept.</b> That header lists acceptable content types and has nothing to do with identity.</li>
+              </ul>
+              <p class="take"><b>Takeaway.</b> Server sets it with Set-Cookie; client returns it with Cookie.</p>
+              <button class="reset" type="button">Try again</button>
+            </div>
+          </div>
+        </div></li>
+      </ol>
+    </div>
+  </details>
+
+  <details class="panel check">
+    <summary><span class="tag">Check yourself</span><span class="ptitle">Which request is safe to retry blindly?</span><span class="support"><i></i><i></i><i></i><span>Independent</span></span></summary>
+    <div class="pbody">
+      <div class="q" data-answer="b">
+        <p class="prompt">A request times out and your client cannot tell whether it reached the server. Which one is idempotent by definition, so repeating it leaves the same final state?</p>
+        <div class="choices" role="group" aria-label="Choose one answer">
+          <button type="button" data-k="a"><code>POST /orders</code> with a new basket</button>
+          <button type="button" data-k="b"><code>PUT /users/7</code> with a full replacement profile</button>
+          <button type="button" data-k="c"><code>POST /payments</code> with an amount</button>
+        </div>
+        <div class="why" hidden aria-live="polite">
+          <ul>
+            <li data-k="a"><b>POST /orders.</b> POST means create or act. Retrying could create a second order.</li>
+            <li data-k="b"><b>PUT /users/7.</b> PUT replaces the resource. Doing it twice leaves the same state, so it is idempotent (as are GET, HEAD and DELETE).</li>
+            <li data-k="c"><b>POST /payments.</b> The risky one: a blind retry could charge twice. POST is neither safe nor idempotent.</li>
+          </ul>
+          <p class="take"><b>Takeaway.</b> Idempotent methods can be repeated; POST needs extra care such as an idempotency key.</p>
+          <button class="reset" type="button">Try again</button>
+        </div>
+      </div>
+    </div>
+  </details>
+
+  <p style="margin-top:28px"><strong>Versions.</strong> The messages mean the same thing in every version; only the wire format changes. HTTP/1.1 is text and handles one request at a time per connection. HTTP/2 is binary and multiplexes many streams over one TCP connection, but suffers TCP head-of-line blocking. HTTP/3 runs over QUIC on UDP with per-stream delivery, which avoids that blocking. HTTPS is HTTP over TLS on port 443; this page does not cover TLS.</p>
+</section>
+
+<!-- 3 DNS -->
+<section class="sec" id="dns" aria-labelledby="h-dns">
+  <h2 id="h-dns"><span class="no">03</span>Tracing a DNS lookup</h2>
+  <p>Before a browser can send that HTTP request it needs an IP address. <strong>DNS</strong> turns names into addresses, and it is hierarchical: the root knows who runs each top-level domain (TLD), the TLD servers know who is authoritative for each domain, and the <strong>authoritative server</strong> holds the records. A <strong>recursive resolver</strong> (your ISP's, or 1.1.1.1, 8.8.8.8) does the walking and caches each answer for its <strong>TTL</strong>.</p>
+
+  <div class="panel worked" role="group" aria-labelledby="w-dns">
+    <div class="phead"><span class="tag">Worked example</span><h3 class="ptitle" id="w-dns">A cold-cache lookup for www.example.com</h3><span class="support"><i class="on"></i><i class="on"></i><i class="on"></i><span>Full support</span></span></div>
+    <div class="pbody">
+      <div class="fig svgfig" id="dnsfig">
+        <svg viewBox="0 0 760 290" role="img" aria-labelledby="dns-t">
+          <title id="dns-t">DNS lookup. The browser asks the recursive resolver (1). The resolver asks a root server (2), a TLD server (3) and an authoritative server (4), then returns the answer to the browser (5).</title>
+          <rect class="r" x="10" y="108" width="130" height="68" rx="8"/><text class="tb" x="75" y="138" text-anchor="middle">Browser</text><text class="ts" x="75" y="156" text-anchor="middle">asks once</text>
+          <rect class="r" x="250" y="108" width="160" height="68" rx="8"/><text class="tb" x="330" y="138" text-anchor="middle">Recursive resolver</text><text class="ts" x="330" y="156" text-anchor="middle">e.g. 1.1.1.1 · cache</text>
+          <g data-s="1" class="on"><path class="ln" d="M140 128H238"/><path class="ah" d="M250 128l-12-5v10z"/><circle class="bd" cx="195" cy="128" r="10"/><text class="bt" x="195" y="132">1</text></g>
+          <g data-s="2"><rect class="r" x="570" y="12" width="180" height="58" rx="8"/><text class="tb" x="660" y="36" text-anchor="middle">Root servers</text><text class="cap" x="660" y="55" text-anchor="middle">refers to .com</text><path class="ln" d="M410 120L558 48"/><path class="ah" d="M570 42l-13 1 6 11z"/><circle class="bd" cx="490" cy="84" r="10"/><text class="bt" x="490" y="88">2</text></g>
+          <g data-s="3"><rect class="r" x="570" y="114" width="180" height="58" rx="8"/><text class="tb" x="660" y="138" text-anchor="middle">.com TLD servers</text><text class="cap" x="660" y="157" text-anchor="middle">refers to example.com NS</text><path class="ln" d="M410 143H558"/><path class="ah" d="M570 143l-12-5v10z"/><circle class="bd" cx="490" cy="143" r="10"/><text class="bt" x="490" y="147">3</text></g>
+          <g data-s="4"><rect class="r" x="570" y="216" width="180" height="58" rx="8"/><text class="tb" x="660" y="240" text-anchor="middle">Authoritative server</text><text class="cap" x="660" y="259" text-anchor="middle">answers: A 203.0.113.7</text><path class="ln" d="M410 166L558 238"/><path class="ah" d="M570 244l-11-7-3 10z"/><circle class="bd" cx="490" cy="202" r="10"/><text class="bt" x="490" y="206">4</text></g>
+          <g data-s="5"><path class="ln" d="M250 158H152"/><path class="ah" d="M140 158l12-5v10z"/><circle class="bd" cx="195" cy="158" r="10"/><text class="bt" x="195" y="162">5</text><text class="cap" x="195" y="190" text-anchor="middle">203.0.113.7</text></g>
+        </svg>
+      </div>
+      <p class="note" style="margin-top:8px">Simulated trace. Nameserver names and timings are illustrative.</p>
+      <p class="hint">Select a step to highlight it in the figure.</p>
+      <ol class="steps">
+        <li data-s="1" class="on"><span class="n">1</span><div><button class="sb" type="button" aria-pressed="true">Browser asks its recursive resolver</button><p>The OS and browser check their own caches first (miss). Then one question goes to the resolver, normally over UDP port 53: <code>www.example.com A ?</code></p></div></li>
+        <li data-s="2"><span class="n">2</span><div><button class="sb" type="button" aria-pressed="false">Resolver asks a root server</button><p>The root does not know the address, but it knows who runs <code>.com</code>. It answers with a <strong>referral</strong> to the .com TLD servers.</p></div></li>
+        <li data-s="3"><span class="n">3</span><div><button class="sb" type="button" aria-pressed="false">Resolver asks the .com TLD server</button><p>The TLD server knows which servers are authoritative for <code>example.com</code> (its <strong>NS</strong> records) and refers the resolver there.</p></div></li>
+        <li data-s="4"><span class="n">4</span><div><button class="sb" type="button" aria-pressed="false">Resolver asks the authoritative server</button><p>This server holds the records, so it gives a real answer: <code>www.example.com. 300 IN A 203.0.113.7</code>. The 300 is the <strong>TTL</strong> in seconds.</p></div></li>
+        <li data-s="5"><span class="n">5</span><div><button class="sb" type="button" aria-pressed="false">Cache it and reply</button><p>The resolver caches the answer for 300 seconds and returns it. The browser can now open a connection to 203.0.113.7. <strong>Cold cache: three servers asked. Warm cache: none.</strong></p></div></li>
+      </ol>
+    </div>
+  </div>
+
+  <details class="panel faded">
+    <summary><span class="tag">Now you try</span><span class="ptitle">A different name, a partly warm cache: finish step 3</span><span class="support"><i class="on"></i><i class="on"></i><i></i><span>Partial support</span></span></summary>
+    <div class="pbody">
+      <p>Minutes later, another user of the same resolver asks for <code>blog.example.com</code>. The resolver has never seen that name, but it still holds a cached referral to example.com's authoritative servers from the earlier lookup.</p>
+      <ol class="steps">
+        <li class="done"><span class="n">1</span><div><span class="ttl">Browser asks the resolver</span><p>Same as before: <code>blog.example.com A ?</code></p></div></li>
+        <li class="done"><span class="n">2</span><div><span class="ttl">Resolver checks its cache</span><p>No record for <code>blog.example.com</code> itself, so it cannot answer from cache. It will have to go upstream.</p></div></li>
+        <li class="open"><span class="n">3</span><div>
+          <div class="q" data-answer="b">
+            <p class="prompt"><strong>Your step.</strong> How many upstream servers does the resolver query?</p>
+            <div class="choices" role="group" aria-label="Choose one answer">
+              <button type="button" data-k="a">None: example.com is cached, so the answer is too</button>
+              <button type="button" data-k="b">One: the authoritative server for example.com</button>
+              <button type="button" data-k="c">Three: root, then TLD, then authoritative, every time</button>
+            </div>
+            <div class="why" hidden aria-live="polite">
+              <ul>
+                <li data-k="a"><b>None.</b> The cache holds the <em>referral</em> to the authoritative servers, not a record for the blog name. A different name is a different record.</li>
+                <li data-k="b"><b>One.</b> The resolver caches every referral it receives. It already knows where to ask about example.com, so it skips root and TLD and goes straight to the authoritative server.</li>
+                <li data-k="c"><b>Three.</b> The full walk is only for a fully cold cache. Caching applies at every level of the hierarchy.</li>
+              </ul>
+              <p class="take"><b>Takeaway.</b> Resolvers cache referrals as well as answers, so most lookups are short.</p>
+              <button class="reset" type="button">Try again</button>
+            </div>
+          </div>
+        </div></li>
+      </ol>
+    </div>
+  </details>
+
+  <details class="panel check">
+    <summary><span class="tag">Check yourself</span><span class="ptitle">Planning an IP change with a long TTL</span><span class="support"><i></i><i></i><i></i><span>Independent</span></span></summary>
+    <div class="pbody">
+      <div class="q" data-answer="b">
+        <p class="prompt"><code>www.example.com</code> has a TTL of 86400 seconds (one day). You will move it to a new server on Saturday. When should you lower the TTL?</p>
+        <div class="choices" role="group" aria-label="Choose one answer">
+          <button type="button" data-k="a">On Saturday, right after you change the record</button>
+          <button type="button" data-k="b">At least a day before the move, so old cached answers have expired</button>
+          <button type="button" data-k="c">Never; TTL only affects the authoritative server</button>
+        </div>
+        <div class="why" hidden aria-live="polite">
+          <ul>
+            <li data-k="a"><b>After the change.</b> Resolvers already hold the old answer for up to a day. Lowering the TTL then does not shorten what is already cached.</li>
+            <li data-k="b"><b>A day before.</b> A long TTL means fewer lookups but slower propagation of changes. Lowering it one full old-TTL ahead means every cache refreshes quickly by the time you switch.</li>
+            <li data-k="c"><b>Never.</b> TTL is handed to resolvers, and it is the resolvers that cache for that long.</li>
+          </ul>
+          <p class="take"><b>Takeaway.</b> Lower the TTL before you need to change a record.</p>
+          <button class="reset" type="button">Try again</button>
+        </div>
+      </div>
+    </div>
+  </details>
+
+  <div class="ref">
+    <table>
+      <thead><tr><th>Record</th><th>Meaning</th><th>Example</th></tr></thead>
+      <tbody>
+        <tr><td><code>A</code></td><td>Name to IPv4 address</td><td><code>www.example.com. A 203.0.113.7</code></td></tr>
+        <tr><td><code>AAAA</code></td><td>Name to IPv6 address</td><td><code>www.example.com. AAAA 2001:db8::7</code></td></tr>
+        <tr><td><code>CNAME</code></td><td>Alias to another name</td><td><code>shop.example.com. CNAME www.example.com.</code></td></tr>
+        <tr><td><code>MX</code></td><td>Mail server; lower number is tried first</td><td><code>example.com. MX 10 mail.example.com.</code></td></tr>
+        <tr><td><code>TXT</code></td><td>Free text: SPF, DKIM, ownership checks</td><td><code>example.com. TXT "v=spf1 mx -all"</code></td></tr>
+        <tr><td><code>NS</code></td><td>Authoritative servers for the domain</td><td><code>example.com. NS ns1.dns-host.example.</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note">DNS mostly uses UDP on port 53, falling back to TCP for large answers.</p>
+</section>
+
+<!-- 4 STATUS -->
+<section class="sec" id="status" aria-labelledby="h-status">
+  <h2 id="h-status"><span class="no">04</span>Decoding status codes</h2>
+  <p>You never need to memorise every code. The <strong>first digit</strong> is the class, and the class tells you whose move it is.</p>
+
+  <div class="ref">
+    <table class="cls">
+      <tbody>
+        <tr><td>1xx</td><td>Informational: the request is in progress.</td><td><code>100</code> <code>101</code></td></tr>
+        <tr><td>2xx</td><td>Success: it worked.</td><td><code>200 OK</code> <code>201 Created</code> <code>204 No Content</code></td></tr>
+        <tr><td>3xx</td><td>Redirect: look somewhere else, or reuse your copy.</td><td><code>301</code> <code>302</code> <code>304 Not Modified</code></td></tr>
+        <tr><td>4xx</td><td>Client error: the request is the problem.</td><td><code>400</code> <code>401</code> <code>403</code> <code>404</code> <code>429</code></td></tr>
+        <tr><td>5xx</td><td>Server error: the server failed on a valid request.</td><td><code>500</code> <code>502</code> <code>503</code> <code>504</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="panel worked" role="group" aria-labelledby="w-status">
+    <div class="phead"><span class="tag">Worked example</span><h3 class="ptitle" id="w-status">Classify a response in three moves</h3><span class="support"><i class="on"></i><i class="on"></i><i class="on"></i><span>Full support</span></span></div>
+    <div class="pbody">
+      <p>You request <code>GET /products/9999</code> and the status line reads <code>HTTP/1.1 404 Not Found</code>.</p>
+      <ol class="steps">
+        <li><span class="n">1</span><div><span class="ttl">Read the first digit</span><p><code>4</code> means <strong>client error</strong>: the server is working, but this request cannot be satisfied.</p></div></li>
+        <li><span class="n">2</span><div><span class="ttl">Ask who must change something</span><p>The server is fine, so sending the identical request again will give the same answer. The <em>client</em> must change.</p></div></li>
+        <li><span class="n">3</span><div><span class="ttl">Pick the action</span><p>Check the URL or the product ID. Do not retry the same request in a loop.</p></div></li>
+      </ol>
+      <div class="ref" style="margin-top:20px">
+        <table>
+          <thead><tr><th>Same three moves</th><th>1 · Class</th><th>2 · Who changes</th><th>3 · Action</th></tr></thead>
+          <tbody>
+            <tr><td><code>301 Moved Permanently</code> on <code>/old-pricing</code></td><td>3xx redirect</td><td>Client goes elsewhere</td><td>Follow the <code>Location</code> header and update links. (<code>302</code> is temporary: keep the old URL.)</td></tr>
+            <tr><td><code>503 Service Unavailable</code> on <code>/checkout</code></td><td>5xx server error</td><td>Server side must recover</td><td>Retry later with back-off; check for <code>Retry-After</code>. Nothing is wrong with the request.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <details class="panel faded">
+    <summary><span class="tag">Now you try</span><span class="ptitle">Signed in, but not allowed: finish step 3</span><span class="support"><i class="on"></i><i class="on"></i><i></i><span>Partial support</span></span></summary>
+    <div class="pbody">
+      <p>Priya is signed in as a normal user and requests <code>GET /admin/users</code>. The server knows exactly who she is, but only admins may see that page.</p>
+      <ol class="steps">
+        <li class="done"><span class="n">1</span><div><span class="ttl">Read the first digit</span><p>The request itself is the problem, not the server, so the class is <code>4xx</code>.</p></div></li>
+        <li class="done"><span class="n">2</span><div><span class="ttl">Ask who must change something</span><p>Not the server. Priya would need different permissions, and repeating the request will not help.</p></div></li>
+        <li class="open"><span class="n">3</span><div>
+          <div class="q" data-answer="b">
+            <p class="prompt"><strong>Your step.</strong> Which code fits best?</p>
+            <div class="choices" role="group" aria-label="Choose one answer">
+              <button type="button" data-k="a"><code>401 Unauthorized</code></button>
+              <button type="button" data-k="b"><code>403 Forbidden</code></button>
+              <button type="button" data-k="c"><code>404 Not Found</code></button>
+              <button type="button" data-k="d"><code>500 Internal Server Error</code></button>
+            </div>
+            <div class="why" hidden aria-live="polite">
+              <ul>
+                <li data-k="a"><b>401.</b> Despite the name, 401 means not <em>authenticated</em>: no or invalid credentials. Priya's identity is known.</li>
+                <li data-k="b"><b>403.</b> Authenticated but not allowed. The server knows who you are and refuses.</li>
+                <li data-k="c"><b>404.</b> The page exists. Some sites do return 404 on purpose to hide a page, but it is not the accurate code here.</li>
+                <li data-k="d"><b>500.</b> That is the server failing. Here it worked and made a deliberate decision.</li>
+              </ul>
+              <p class="take"><b>Takeaway.</b> 401 means "who are you?"; 403 means "I know who you are, and no."</p>
+              <button class="reset" type="button">Try again</button>
+            </div>
+          </div>
+        </div></li>
+      </ol>
+    </div>
+  </details>
+
+  <details class="panel check">
+    <summary><span class="tag">Check yourself</span><span class="ptitle">What does a 429 tell a client to do?</span><span class="support"><i></i><i></i><i></i><span>Independent</span></span></summary>
+    <div class="pbody">
+      <div class="q" data-answer="c">
+        <p class="prompt">An API client receives <code>429 Too Many Requests</code>. Which reading is right?</p>
+        <div class="choices" role="group" aria-label="Choose one answer">
+          <button type="button" data-k="a">The server crashed; retry immediately</button>
+          <button type="button" data-k="b">The URL is wrong; fix the path</button>
+          <button type="button" data-k="c">A 4xx: the client is sending too fast; slow down and retry later</button>
+        </div>
+        <div class="why" hidden aria-live="polite">
+          <ul>
+            <li data-k="a"><b>Server crash.</b> That would be 5xx. Retrying immediately makes the problem worse.</li>
+            <li data-k="b"><b>Wrong URL.</b> That is 404. A 429 means the request was fine but arrived too often.</li>
+            <li data-k="c"><b>Slow down.</b> Class 4 puts the fix on the client, and 429 is rate limiting. Back off, and honour <code>Retry-After</code> if present.</li>
+          </ul>
+          <p class="take"><b>Takeaway.</b> First digit gives the class, the class tells you whose move it is.</p>
+          <button class="reset" type="button">Try again</button>
+        </div>
+      </div>
+    </div>
+  </details>
+  <p class="note" style="margin-top:20px">502 Bad Gateway and 504 Gateway Timeout also live in 5xx: a proxy in front of the server got a bad answer (502) or no answer in time (504) from the service behind it.</p>
+</section>
+
+<!-- 5 CACHE -->
+<section class="sec" id="cache" aria-labelledby="h-cache">
+  <h2 id="h-cache"><span class="no">05</span>Caching decisions</h2>
+  <p>A cache keeps a copy of a response so the next request can skip the network. The server controls the rules with <code>Cache-Control</code>. <code>max-age=N</code> means reuse for N seconds without asking. <code>no-cache</code> means store it but revalidate every time; it does <em>not</em> mean "do not cache". <code>no-store</code> means never store. A stale copy is revalidated with <code>If-None-Match: &lt;ETag&gt;</code>, and an unchanged resource gets <code>304 Not Modified</code>: headers only, so the cached body is reused.</p>
+
+  <div class="panel worked" role="group" aria-labelledby="w-cache">
+    <div class="phead"><span class="tag">Worked example</span><h3 class="ptitle" id="w-cache">One stylesheet over 90 seconds</h3><span class="support"><i class="on"></i><i class="on"></i><i class="on"></i><span>Full support</span></span></div>
+    <div class="pbody">
+      <div class="fig" style="background:var(--panel)">
+        <table class="timeline">
+          <thead><tr><th>Time</th><th>Client sends</th><th>Server answers</th><th>Cache state</th></tr></thead>
+          <tbody>
+            <tr data-s="1" class="on"><td>t = 0 s</td><td><code>GET /app.css</code></td><td><code>200 OK</code> + body<br><code>Cache-Control: max-age=60</code><br><code>ETag: "v7"</code></td><td>Stores copy. Fresh until t = 60.</td></tr>
+            <tr data-s="2"><td>t = 30 s</td><td>Nothing</td><td>Not contacted</td><td>Age 30 is under 60. Fresh, used as is.</td></tr>
+            <tr data-s="3"><td>t = 90 s</td><td><code>GET /app.css</code><br><code>If-None-Match: "v7"</code></td><td>Compares ETag</td><td>Age 90 is over 60. Stale, so asks.</td></tr>
+            <tr data-s="4"><td>t = 90 s</td><td>(waiting)</td><td><code>304 Not Modified</code>, no body</td><td>Reuses stored body. Fresh again until t = 150.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note" style="margin-top:8px">Simulated timings and ETag.</p>
+      <p class="hint">Select a step to highlight its row.</p>
+      <ol class="steps">
+        <li data-s="1" class="on"><span class="n">1</span><div><button class="sb" type="button" aria-pressed="true">First fetch sets the rules</button><p>Nothing is cached, so the full response comes down. Its headers say how long it stays fresh (<code>max-age=60</code>) and give it a version tag (<code>ETag</code>).</p></div></li>
+        <li data-s="2"><span class="n">2</span><div><button class="sb" type="button" aria-pressed="false">Within max-age: no network at all</button><p>The copy is still fresh, so the browser uses it without contacting the server. Fastest outcome there is.</p></div></li>
+        <li data-s="3"><span class="n">3</span><div><button class="sb" type="button" aria-pressed="false">Stale: ask, do not re-download</button><p>Past 60 seconds the copy may be out of date, but probably is not. The browser sends the stored ETag in <code>If-None-Match</code>: "still v7?"</p></div></li>
+        <li data-s="4"><span class="n">4</span><div><button class="sb" type="button" aria-pressed="false">304: keep what you have</button><p>The server says nothing changed. <code>304</code> carries headers only, so the cost is one small round trip, and the freshness clock restarts.</p></div></li>
+      </ol>
+    </div>
+  </div>
+
+  <details class="panel faded">
+    <summary><span class="tag">Now you try</span><span class="ptitle">What happens if the header says no-cache? Finish step 3</span><span class="support"><i class="on"></i><i class="on"></i><i></i><span>Partial support</span></span></summary>
+    <div class="pbody">
+      <p>Same stylesheet, same timeline, but the server now sends <code>Cache-Control: no-cache</code> with <code>ETag: "v7"</code> instead of <code>max-age=60</code>.</p>
+      <ol class="steps">
+        <li class="done"><span class="n">1</span><div><span class="ttl">First fetch, t = 0 s</span><p>Full <code>200 OK</code>. <code>no-cache</code> does not forbid storing, so the browser keeps the copy and the ETag.</p></div></li>
+        <li class="done"><span class="n">2</span><div><span class="ttl">Is the copy fresh?</span><p>There is no freshness lifetime. At t = 30 s the stored copy may not be used without checking with the server first.</p></div></li>
+        <li class="open"><span class="n">3</span><div>
+          <div class="q" data-answer="b">
+            <p class="prompt"><strong>Your step.</strong> At t = 30 s the page asks for <code>/app.css</code> again. What does the browser do?</p>
+            <div class="choices" role="group" aria-label="Choose one answer">
+              <button type="button" data-k="a">Uses the stored copy with no request, as it did at t = 30 s before</button>
+              <button type="button" data-k="b">Sends <code>GET</code> with <code>If-None-Match: "v7"</code>, and the server likely answers 304</button>
+              <button type="button" data-k="c">Sends a plain <code>GET</code> and always downloads the full body</button>
+            </div>
+            <div class="why" hidden aria-live="polite">
+              <ul>
+                <li data-k="a"><b>No request.</b> That was <code>max-age</code> behaviour. <code>no-cache</code> removes the right to skip the check.</li>
+                <li data-k="b"><b>Revalidate.</b> It stores the copy but asks every time. If the ETag still matches, the server returns <code>304</code> and the stored body is used. You save bandwidth but not the round trip.</li>
+                <li data-k="c"><b>Full download.</b> The stored ETag lets the browser avoid that. Re-downloading everything is what the conditional request is designed to prevent.</li>
+              </ul>
+              <p class="take"><b>Takeaway.</b> no-cache means "check every time", not "do not cache".</p>
+              <button class="reset" type="button">Try again</button>
+            </div>
+          </div>
+        </div></li>
+      </ol>
+    </div>
+  </details>
+
+  <details class="panel check">
+    <summary><span class="tag">Check yourself</span><span class="ptitle">Which header for a page that must never be stored?</span><span class="support"><i></i><i></i><i></i><span>Independent</span></span></summary>
+    <div class="pbody">
+      <div class="q" data-answer="c">
+        <p class="prompt">A banking page shows a full account statement. Which <code>Cache-Control</code> value ensures no copy is kept at all?</p>
+        <div class="choices" role="group" aria-label="Choose one answer">
+          <button type="button" data-k="a"><code>no-cache</code></button>
+          <button type="button" data-k="b"><code>max-age=0</code></button>
+          <button type="button" data-k="c"><code>no-store</code></button>
+          <button type="button" data-k="d"><code>immutable</code></button>
+        </div>
+        <div class="why" hidden aria-live="polite">
+          <ul>
+            <li data-k="a"><b>no-cache.</b> The tempting wrong answer. It still stores the response and only revalidates it.</li>
+            <li data-k="b"><b>max-age=0.</b> Marks the copy stale at once, but it can still be stored and revalidated.</li>
+            <li data-k="c"><b>no-store.</b> Instructs caches not to store the response at all.</li>
+            <li data-k="d"><b>immutable.</b> The opposite: promises the content never changes while fresh, so it is reused without revalidation.</li>
+          </ul>
+          <p class="take"><b>Takeaway.</b> "Never store" is <code>no-store</code>; <code>no-cache</code> is a different promise.</p>
+          <button class="reset" type="button">Try again</button>
+        </div>
+      </div>
+    </div>
+  </details>
+</section>
+
+<!-- 6 RECAP -->
+<section class="sec" id="recap" aria-labelledby="h-recap">
+  <h2 id="h-recap"><span class="no">06</span>Recap and reference</h2>
+  <ul class="keep">
+    <li>Layer 7 defines the messages; lower layers wrap them with ports, addresses and hardware addresses (segment, packet, frame).</li>
+    <li>DNS resolves a name through root, TLD and authoritative servers; caching skips most of that.</li>
+    <li>HTTP is stateless request and response; cookies add memory; the first digit of the status tells you whose move it is.</li>
+    <li>Caching is a decision: fresh (<code>max-age</code>), check first (<code>no-cache</code>), or never store (<code>no-store</code>).</li>
+  </ul>
+
+  <div class="grid2">
+    <div class="ref" style="margin-top:0">
+      <table>
+        <thead><tr><th>Protocol</th><th>Port</th></tr></thead>
+        <tbody>
+          <tr><td>HTTP</td><td><code>80</code></td></tr>
+          <tr><td>HTTPS</td><td><code>443</code></td></tr>
+          <tr><td>DNS</td><td><code>53</code></td></tr>
+          <tr><td>SMTP</td><td><code>25</code> / <code>587</code></td></tr>
+          <tr><td>IMAP</td><td><code>143</code> / <code>993</code></td></tr>
+          <tr><td>SSH</td><td><code>22</code></td></tr>
+          <tr><td>FTP</td><td><code>21</code> (legacy, cleartext: prefer SFTP or HTTPS)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div>
+      <h3>Debug top-down</h3>
+      <p style="font-size:.92rem;color:var(--muted);margin-top:6px">Each step depends on the one before. Stop at the first failure.</p>
+      <ol class="ladder">
+        <li><div><b>Name</b><span><code>dig +short www.example.com</code>: empty output means DNS is failing.</span></div></li>
+        <li><div><b>Reachability</b><span><code>nc -zv host 443</code>: "refused" means reachable but nothing listening; "timed out" means packets are dropped.</span></div></li>
+        <li><div><b>TLS</b><span><code>openssl s_client -connect host:443</code>: certificate and handshake.</span></div></li>
+        <li><div><b>Request</b><span><code>curl -v https://…</code>: <code>*</code> notes, <code>&gt;</code> sent, <code>&lt;</code> received.</span></div></li>
+        <li><div><b>Application</b><span>Read the status code and body, then the server's logs.</span></div></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+</main>
+</div>
+<a class="spec" href="index.html">Layout 19 · Guided Practice · all layouts ↗</a>
+
+<script>
+(function(){
+var d=document;
+d.getElementById('tgl').onclick=function(){var e=d.documentElement,c=e.dataset.theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'),n=c==='dark'?'light':'dark';e.dataset.theme=n;try{localStorage.setItem('theme',n)}catch(x){}};
+
+/* worked examples: select a step, highlight its figure parts */
+d.querySelectorAll('.worked').forEach(function(w){
+  var btns=w.querySelectorAll('.steps .sb');
+  if(!btns.length)return;
+  function act(s){
+    w.querySelectorAll('[data-s]').forEach(function(e){e.classList.toggle('on',e.dataset.s===s)});
+    btns.forEach(function(b){b.setAttribute('aria-pressed',String(b.closest('li').dataset.s===s))});
+  }
+  btns.forEach(function(b){b.addEventListener('click',function(){act(b.closest('li').dataset.s)})});
+  act('1');
+});
+
+/* choices: commit once, reveal reasoning; reset allowed */
+d.querySelectorAll('.q').forEach(function(q){
+  var bs=q.querySelectorAll('.choices button'),why=q.querySelector('.why'),ans=q.dataset.answer,li=q.closest('li.open');
+  bs.forEach(function(b){b.addEventListener('click',function(){
+    if(q.classList.contains('done'))return;
+    q.classList.add('done');
+    bs.forEach(function(x){
+      x.classList.toggle('right',x.dataset.k===ans);
+      x.classList.toggle('wrong',x===b&&x.dataset.k!==ans);
+      x.setAttribute('aria-pressed',String(x===b));
+    });
+    why.hidden=false;
+    why.querySelectorAll('li').forEach(function(l){
+      l.classList.toggle('right',l.dataset.k===ans);
+      l.classList.toggle('pick',l.dataset.k===b.dataset.k);
+    });
+    if(li)li.classList.add('solved');
+  })});
+  q.querySelector('.reset').addEventListener('click',function(){
+    q.classList.remove('done');why.hidden=true;
+    bs.forEach(function(x){x.classList.remove('right','wrong');x.removeAttribute('aria-pressed')});
+    if(li)li.classList.remove('solved');
+  });
+});
+
+/* scroll-spy */
+var links=Array.prototype.slice.call(d.querySelectorAll('.nav a')),
+    secs=links.map(function(a){return d.querySelector(a.getAttribute('href'))});
+function setCur(i){links.forEach(function(a,j){j===i?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current')})}
+setCur(0);
+if('IntersectionObserver' in window){
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)setCur(secs.indexOf(e.target))})},{rootMargin:'-12% 0px -80% 0px'});
+  secs.forEach(function(s){io.observe(s)});
+}
+addEventListener('scroll',function(){if(innerHeight+scrollY>=d.documentElement.scrollHeight-4)setCur(secs.length-1)},{passive:true});
+})();
+</script>
+</body>
+</html>

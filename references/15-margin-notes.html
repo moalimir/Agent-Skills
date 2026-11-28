@@ -1,0 +1,105 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Layout 15 · Margin Notes</title><meta name="description" content="Margin Notes layout specimen: a scholarly column with sidenotes, margin figures, a worked formula and exercises. Built-in light and dark themes.">
+<script>(function(){try{var q=location.search.match(/theme=(light|dark)/),t=q?q[1]:localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch(e){}})()</script>
+<style>
+:root{color-scheme:light dark;--serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;--sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;--mono:"SF Mono",ui-monospace,Menlo,Consolas,monospace;
+--bg:#fffdf6;--ink:#1c1a16;--soft:#4a463d;--muted:#857f70;--line:#e3ddcc;--accent:#7b2d5f;--tint:#f3e6ee;--panel:#faf6e8}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#161317;--ink:#ece7e1;--soft:#c8c1b8;--muted:#9a9289;--line:#322c31;--accent:#e39ac3;--tint:#35202c;--panel:#1d191e}}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark;--bg:#161317;--ink:#ece7e1;--soft:#c8c1b8;--muted:#9a9289;--line:#322c31;--accent:#e39ac3;--tint:#35202c;--panel:#1d191e}
+*{box-sizing:border-box;margin:0}html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font:19px/1.62 var(--serif);-webkit-font-smoothing:antialiased;counter-reset:sn}
+button,input,summary{font:inherit;color:inherit}:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+code,pre{font-family:var(--mono)}code{font-size:.82em;background:color-mix(in srgb,var(--ink) 8%,transparent);padding:.05em .3em;border-radius:3px}
+a{color:var(--accent)}
+.tgl{position:fixed;top:16px;right:18px;z-index:40;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-family:var(--sans)}
+.rn{position:fixed;right:0;top:50%;transform:translateY(-50%);z-index:39;display:flex;flex-direction:column;align-items:flex-end;gap:2px;padding:10px 14px;border:1px solid transparent;border-right:0;border-radius:12px 0 0 12px;transition:background .2s,border-color .2s,box-shadow .2s;font-family:var(--sans)}
+.rn:hover,.rn:focus-within{background:var(--panel);border-color:var(--line);box-shadow:0 8px 28px rgba(0,0,0,.18)}
+.rn a{display:flex;align-items:center;justify-content:flex-end;gap:10px;padding:3px 0;color:var(--muted);text-decoration:none;font-size:.82rem;white-space:nowrap}
+.rn a span{max-width:0;opacity:0;overflow:hidden;transition:max-width .25s,opacity .2s}
+.rn:hover a span,.rn:focus-within a span{max-width:200px;opacity:1}
+.rn a::after{content:"";flex:none;width:14px;height:2px;border-radius:2px;background:var(--line);transition:width .2s,background .2s}
+.rn:hover a::after,.rn:focus-within a::after{background:color-mix(in srgb,var(--muted) 55%,var(--line))}
+.rn a:hover,.rn a.on{color:var(--accent)}.rn a.on{font-weight:600}
+.rn a.on::after,.rn a:hover::after{width:22px;background:var(--accent)}
+@media(max-width:1000px){.rn{display:none}}
+.page{max-width:1240px;margin:0 auto;padding:70px 6% 110px}
+header.mast{width:55%;margin-bottom:56px}
+.eyebrow{font:700 12px var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}
+h1{font-size:clamp(2.6rem,5vw,3.8rem);font-weight:400;font-style:italic;line-height:1.05;letter-spacing:-.02em;margin:14px 0 14px}
+.sub{font-size:1.25rem;color:var(--soft);line-height:1.5}
+.toc{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:22px;font:13.5px var(--sans)}.toc a{text-decoration:none;color:var(--muted)}.toc a:hover{color:var(--accent)}
+section{margin-bottom:64px}
+h2{width:55%;font-size:1.9rem;font-weight:400;font-style:italic;line-height:1.2;margin:0 0 18px;padding-top:12px;border-top:1px solid var(--line)}
+section>p,section>ul,section>ol,section>pre,section>.eq,section>details,.ex{width:55%}
+p{margin:0 0 1.15rem;color:var(--soft)}p b,p strong{color:var(--ink)}
+.sn{display:inline}.sn .n{counter-increment:sn;font:700 .68em var(--sans);vertical-align:super;line-height:0;color:var(--accent);cursor:help}.sn .n::after{content:counter(sn)}
+.sn .note{float:right;clear:right;margin-right:-64%;width:50%;margin-top:.25rem;margin-bottom:1rem;position:relative;font:14.5px/1.5 var(--sans);color:var(--soft);padding-left:16px;border-left:2px solid var(--line);transition:border-color .2s,background .2s}
+.sn .note::before{content:counter(sn) ".";position:absolute;left:-1px;top:0;transform:translateX(-100%);font-weight:700;color:var(--accent);padding-right:6px;display:none}
+.sn:hover .note,.sn:focus-within .note{border-left-color:var(--accent);background:var(--tint)}.sn:hover .n{background:var(--tint)}
+.note b{color:var(--accent);margin-right:5px}
+figure.mf{float:right;clear:right;margin:.2rem 9.8% 1.2rem 0;width:27.5%;font:13px/1.45 var(--sans);color:var(--muted)}figure.mf figcaption{margin-top:6px}
+figure.wide{clear:both;width:100%;margin:28px 0 34px;padding:22px 24px;border:1px solid var(--line);background:var(--panel);font-family:var(--sans)}figure.wide figcaption{margin-top:14px;font-size:14px;color:var(--muted);max-width:640px}
+svg{display:block;width:100%;height:auto}svg text{font:11.5px var(--sans);fill:var(--soft)}svg .ln{fill:none;stroke:var(--line);stroke-width:1.2}svg .bar{fill:var(--panel);stroke:var(--muted);stroke-width:1}svg .on{fill:var(--tint);stroke:var(--accent);stroke-width:1.6}svg .on+text,svg text.hi{fill:var(--accent);font-weight:700}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}.seg button{border:1px solid var(--line);background:var(--bg);padding:5px 13px;font:13.5px var(--sans);cursor:pointer;border-radius:3px}.seg button[aria-pressed=true]{border-color:var(--accent);background:var(--tint);color:var(--accent);font-weight:700}
+.env{padding:8px;border:1.5px solid var(--c);background:color-mix(in srgb,var(--c) 8%,transparent);font:12px var(--mono);color:var(--soft)}.env>span{display:block;margin-bottom:5px;color:var(--c);font-weight:700}.env.a{--c:var(--accent)}.env.t{--c:#2f6fb5}.env.i{--c:#2e8b57}.env.e{--c:#b5782a}.env .p{color:var(--ink);font-size:13px}
+.eq{margin:8px 0 22px;padding:18px 24px;background:var(--panel);border-left:3px solid var(--accent);font-size:1.45rem;line-height:1.9;font-style:italic;overflow-x:auto}.eq small{display:block;margin-top:4px;font:13px var(--sans);font-style:normal;color:var(--muted)}.eq i.v{font-style:italic}.eq .fr{display:inline-block;vertical-align:middle;text-align:center;margin:0 .2em}.eq .fr span{display:block;padding:0 .3em}.eq .fr span:first-child{border-bottom:1px solid currentColor}
+.calc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(180px,1.1fr);gap:20px;align-items:end;font-family:var(--sans)}.calc label{display:grid;gap:4px;font-size:12px;color:var(--muted)}.calc label b{font-size:15px;color:var(--ink)}.calc input{accent-color:var(--accent);width:100%}.calc .res{padding:10px 14px;border:1px solid var(--accent);background:var(--tint);text-align:center}.calc .res b{display:block;font:700 1.6rem var(--serif);color:var(--accent)}.calc .res span{font-size:12px;color:var(--soft)}
+pre{margin:0 0 1.4rem;padding:14px 18px;background:var(--panel);border:1px solid var(--line);font-size:14px;line-height:1.7;overflow:auto;position:relative}pre .k{color:var(--accent)}pre .c{color:var(--muted)}
+.ex{margin-bottom:22px;padding:16px 20px;border:1px solid var(--line);background:var(--panel);font-family:var(--sans);font-size:16px}.ex h3{font:700 12px var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin-bottom:6px}.ex p{font-size:16px;margin-bottom:10px}
+.ex details{margin-top:8px;border-top:1px solid var(--line);padding-top:8px}.ex summary{cursor:pointer;font-weight:700;font-size:14px;color:var(--accent)}.ex details p{margin:8px 0 0;font-size:15px}
+.ex .in{display:flex;gap:8px;align-items:center;margin:8px 0}.ex input[type=number]{width:110px;padding:6px 8px;border:1px solid var(--line);background:var(--bg);font:15px var(--mono)}.ex button.chk{padding:6px 14px;border:1px solid var(--accent);background:var(--accent);color:var(--bg);font:700 13px var(--sans);cursor:pointer}.ex .fbk{font-size:14.5px;min-height:22px}.ok{color:#2c8a52}.no{color:#c0463d}
+footer{width:55%;margin-top:40px;padding-top:14px;border-top:1px solid var(--line);font:13px var(--sans);color:var(--muted)}
+.spec{position:fixed;right:12px;bottom:12px;z-index:99;background:var(--bg);color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font:600 .7rem var(--mono);text-decoration:none}.spec:hover{color:var(--accent)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+@media(max-width:1000px){header.mast,h2,section>*,footer{width:100%!important}.sn .note,figure.mf{float:none;margin:.6rem 0 1rem;width:100%}.calc{grid-template-columns:1fr 1fr}}
+</style></head><body>
+<button class="tgl" id="tgl" aria-label="Toggle light and dark theme" title="Toggle theme">◐</button>
+<nav class="rn" aria-label="Sections"><a href="#s1"><span>Layers</span></a><a href="#s2"><span>Wrapping</span></a><a href="#s3"><span>Time</span></a><a href="#s4"><span>A request</span></a><a href="#s5"><span>Exercises</span></a></nav>
+<div class="page"><header class="mast"><div class="eyebrow">A tutorial with marginalia</div><h1>The application layer</h1><p class="sub">What the top of the network stack is for, how a message is wrapped on the way down, and how to reason about the time it takes.</p><nav class="toc" aria-label="Contents"><a href="#s1">1 · Layers</a><a href="#s2">2 · Wrapping</a><a href="#s3">3 · Time</a><a href="#s4">4 · A request</a><a href="#s5">5 · Exercises</a></nav></header>
+
+<section id="s1"><h2>1 · Layers and the job of layer 7</h2>
+<figure class="mf"><svg viewBox="0 0 220 150" role="img" aria-label="The seven OSI layers with layer 7 highlighted"><g id="mfs"></g></svg><figcaption>Fig. 1. The seven OSI layers. Layer 7 is highlighted.</figcaption></figure>
+<p>Sending a page across the planet means solving several unrelated problems at once: turning bits into signals, finding a path, delivering reliably, and agreeing on what the bits <b>mean</b>.<span class="sn"><sup class="n"></sup><span class="note"><b>Aside.</b> The OSI model has seven layers. The internet's TCP/IP model has four, and folds OSI layers 5 to 7 into one application layer.</span></span> Networking engineers split these into <b>layers</b>, each one using the service of the layer below and offering a service to the layer above.</p>
+<p>Layer 7, the <b>application layer</b>, is the top one. It defines the conversation programs have: which messages exist, what each means, and in what order they may be sent. HTTP, DNS, SMTP and SSH are all layer 7 protocols.<span class="sn"><sup class="n"></sup><span class="note"><b>Careful.</b> "Application" means the protocol an application speaks, not the application itself. A browser is a program; HTTP is its protocol.</span></span></p></section>
+
+<section id="s2"><h2>2 · Wrapping a message</h2>
+<p>When layer 7 hands a message down, each layer below adds its own envelope, a <b>header</b>, with the information that layer needs. The receiver removes them in reverse order.<span class="sn"><sup class="n"></sup><span class="note"><b>Terms.</b> The wrapped unit has a different name at each layer: segment (transport), packet (network), frame (link).</span></span></p>
+<figure class="wide"><div class="seg" id="ens" role="group" aria-label="Layers added"><button aria-pressed="true" data-n="0">Message only</button><button aria-pressed="false" data-n="1">+ TCP</button><button aria-pressed="false" data-n="2">+ IP</button><button aria-pressed="false" data-n="3">+ Ethernet</button></div><div id="enb"></div><figcaption id="enc"></figcaption></figure></section>
+
+<section id="s3"><h2>3 · How long does it take?</h2>
+<p>Every round trip across the network costs the <b>round-trip time</b> (RTT). If a page needs many requests and the browser keeps only a few connections open, the requests queue up in rounds.<span class="sn"><sup class="n"></sup><span class="note"><b>Simplified.</b> This ignores connection setup, transfer time and server think time. It is a lower bound on the delay caused by waiting for round trips.</span></span></p>
+<div class="eq" id="eq" aria-label="rounds equals ceiling of requests over connections, time equals rounds times RTT"><i class="v">rounds</i> = &lceil; <span class="fr"><span><i class="v">N</i></span><span><i class="v">c</i></span></span> &rceil;,&emsp;<i class="v">time</i> &asymp; <i class="v">rounds</i> &times; <i class="v">RTT</i><small>N requests, c parallel connections, each handling one request at a time. Real typesetting of formulas should use a math library such as KaTeX.</small></div>
+<figure class="wide"><div class="calc"><label>Requests N <b id="vn">30</b><input id="rn" type="range" min="1" max="80" value="30"></label><label>Connections c <b id="vc">6</b><input id="rc" type="range" min="1" max="12" value="6"></label><label>RTT <b id="vr">50 ms</b><input id="rr" type="range" min="10" max="300" step="10" value="50"></label><div class="res"><b id="res"></b><span id="rsp"></span></div></div><figcaption>Fig. 3. Move the sliders. Adding connections helps until there are as many as requests.</figcaption></figure></section>
+
+<section id="s4"><h2>4 · Reading a real request</h2>
+<p>A layer 7 message is just structured text. Here is the request your browser sends for a page, with the reply.<span class="sn"><sup class="n"></sup><span class="note"><b>Line 1</b> is the request line: method, target, version.</span></span><span class="sn"><sup class="n"></sup><span class="note"><b>Host</b> tells a shared server which site you mean.</span></span></p>
+<pre><span class="k">GET</span> /guide HTTP/1.1
+<span class="k">Host:</span> example.com
+<span class="k">Accept:</span> text/html
+<span class="c">(blank line)</span>
+
+HTTP/1.1 200 OK
+Content-Type: text/html
+Cache-Control: max-age=60</pre></section>
+
+<section id="s5"><h2>5 · Exercises in the margin</h2>
+<div class="ex" data-k="250"><h3>Problem 1 · numbers</h3><p>A page needs <b>30</b> requests. The browser opens <b>6</b> connections and the RTT is <b>50 ms</b>. Using the formula, what is the minimum time spent waiting for round trips, in milliseconds?</p><div class="in"><input type="number" aria-label="Answer in milliseconds"><button class="chk">Check</button></div><div class="fbk" aria-live="polite"></div><details><summary>Hint</summary><p>First find the number of rounds: 30 requests over 6 connections.</p></details><details><summary>Solution</summary><p>Rounds = ⌈30 ÷ 6⌉ = 5. Time ≈ 5 × 50 ms = <b>250 ms</b>. With 30 connections it would be 1 round, 50 ms, which is the idea behind HTTP/2 multiplexing.</p></details></div>
+<div class="ex" data-k="150"><h3>Problem 2 · a trap</h3><p>The same page needs <b>25</b> requests over <b>10</b> connections, with a RTT of <b>50 ms</b>. How long is the wait?</p><div class="in"><input type="number" aria-label="Answer in milliseconds"><button class="chk">Check</button></div><div class="fbk" aria-live="polite"></div><details><summary>Solution</summary><p>Rounds = ⌈25 ÷ 10⌉ = ⌈2.5⌉ = 3, not 2. A partly filled round still costs a full round trip. Time ≈ 3 × 50 = <b>150 ms</b>.</p></details></div></section>
+<footer>Margin Notes specimen · addresses and timings are illustrative.</footer></div>
+<a class="spec" href="index.html">Layout 15 · Margin Notes · all layouts ↗</a>
+<script>
+(function(){
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+$('#tgl').onclick=()=>{const d=document.documentElement,c=d.dataset.theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'),n=c==='dark'?'light':'dark';d.dataset.theme=n;try{localStorage.setItem('theme',n)}catch(e){}};
+const NS='http://www.w3.org/2000/svg',N=['Application','Presentation','Session','Transport','Network','Data link','Physical'];
+$('#mfs').innerHTML=N.map((n,i)=>`<rect class="bar ${i?'':'on'}" x="6" y="${4+i*20}" width="170" height="16" rx="2"/><text x="14" y="${16+i*20}" class="${i?'':'hi'}">${7-i} ${n}</text>`).join('')+'<path class="ln" d="M182 6v136"/><text x="188" y="30" class="hi">L7</text>';
+const E=[['Layer 7 message exactly as the application wrote it.'],['TCP adds source and destination <b>ports</b> and sequence numbers.'],['IP adds source and destination <b>addresses</b>.'],['Ethernet adds hardware addresses and a checksum trailer for the next hop.']];
+function enc(n){let h='<div class="env a"><span>Application · HTTP</span><div class="p">GET /guide HTTP/1.1 · Host: example.com</div></div>';if(n>=1)h=`<div class="env t"><span>TCP header · ports 49152 → 443</span>${h}</div>`;if(n>=2)h=`<div class="env i"><span>IP header · 203.0.113.9 → 203.0.113.7</span>${h}</div>`;if(n>=3)h=`<div class="env e"><span>Ethernet header</span>${h}<span style="margin:5px 0 0">Ethernet trailer</span></div>`;$('#enb').innerHTML=h;$('#enc').innerHTML='Fig. 2. '+E[n][0]}
+$('#ens').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$$('#ens button').forEach(x=>x.setAttribute('aria-pressed',x===b));enc(+b.dataset.n)});enc(0);
+function calc(){const n=+$('#rn').value,c=+$('#rc').value,r=+$('#rr').value,rounds=Math.ceil(n/c);$('#vn').textContent=n;$('#vc').textContent=c;$('#vr').textContent=r+' ms';$('#res').textContent=rounds*r+' ms';$('#rsp').textContent=rounds+' round'+(rounds>1?'s':'')+' × '+r+' ms'}
+['#rn','#rc','#rr'].forEach(s=>$(s).addEventListener('input',calc));calc();
+$$('.ex').forEach(ex=>{const inp=$('input',ex),f=$('.fbk',ex),k=+ex.dataset.k;$('.chk',ex).onclick=()=>{const v=+inp.value;if(!inp.value){f.textContent='Type a number first.';f.className='fbk';return}f.className='fbk '+(v===k?'ok':'no');f.textContent=v===k?'Correct. Open the solution to see why.':'Not quite. Try the hint, or open the solution.'}});
+const secs=$$('section[id]'),rl=$$('.rn a');function spy(){const y=scrollY+140;let cur=0;secs.forEach((s,i)=>{if(s.offsetTop<=y)cur=i});rl.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+secs[cur].id))}addEventListener('scroll',spy,{passive:true});spy();
+})();
+</script></body></html>

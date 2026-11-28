@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PBL Studio · Case: the pricing page is stale · The application layer</title>
+<meta name="description" content="Problem-based learning specimen: one authentic application-layer problem (a stale, over-cached page), a simulated terminal, and concepts unlocked just in time. Built-in light and dark themes.">
+<script>(function(){try{var q=location.search.match(/theme=(light|dark)/),t=q?q[1]:localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch(e){}})()</script>
+<style>
+:root{
+  color-scheme:light;
+  --bg:#eef2f3;--panel:#fff;--panel2:#f3f7f7;--ink:#14201f;--muted:#53625f;--line:#d7e0df;
+  --accent:#0f766e;--accent-ink:#fff;--accent-soft:#d6efea;
+  --ok:#17794f;--ok-soft:#e1f4ea;--bad:#b92f33;--bad-soft:#fce9e9;--warn:#8a5a06;--warn-soft:#fbefd6;
+  --term-bg:#0c1a19;--term-ink:#d6e6e3;--term-dim:#7f928e;--term-prompt:#5fe0b6;--term-hl:rgba(255,196,80,.17);--term-hl-ink:#ffd98a;
+  --shadow:0 1px 2px rgba(15,40,36,.06),0 6px 18px rgba(15,40,36,.05);
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){
+  color-scheme:dark;
+  --bg:#0a1413;--panel:#111e1c;--panel2:#162523;--ink:#e3efec;--muted:#93a6a2;--line:#243836;
+  --accent:#5fd3bf;--accent-ink:#06201c;--accent-soft:#12332e;
+  --ok:#4fd1a0;--ok-soft:#113028;--bad:#ff8083;--bad-soft:#39202a;--warn:#f0b45a;--warn-soft:#352911;
+  --term-bg:#05100f;--term-ink:#d6e6e3;--term-dim:#76918c;--term-prompt:#5fe0b6;--term-hl:rgba(255,196,80,.16);--term-hl-ink:#ffd98a;
+  --shadow:0 1px 2px rgba(0,0,0,.35),0 6px 18px rgba(0,0,0,.25);
+}}
+:root[data-theme=dark]{
+  color-scheme:dark;
+  --bg:#0a1413;--panel:#111e1c;--panel2:#162523;--ink:#e3efec;--muted:#93a6a2;--line:#243836;
+  --accent:#5fd3bf;--accent-ink:#06201c;--accent-soft:#12332e;
+  --ok:#4fd1a0;--ok-soft:#113028;--bad:#ff8083;--bad-soft:#39202a;--warn:#f0b45a;--warn-soft:#352911;
+  --term-bg:#05100f;--term-ink:#d6e6e3;--term-dim:#76918c;--term-prompt:#5fe0b6;--term-hl:rgba(255,196,80,.16);--term-hl-ink:#ffd98a;
+  --shadow:0 1px 2px rgba(0,0,0,.35),0 6px 18px rgba(0,0,0,.25);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.58 var(--sans);-webkit-font-smoothing:antialiased}
+code,kbd,.mono{font-family:var(--mono);font-size:.9em}
+code{background:var(--panel2);border:1px solid var(--line);border-radius:5px;padding:.05em .35em}
+h1,h2,h3{line-height:1.25;margin:0}
+p{margin:.55em 0}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+button{font:inherit;color:inherit;cursor:pointer}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* top bar */
+.top{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:16px;height:52px;padding:0 22px;background:var(--panel);border-bottom:1px solid var(--line)}
+.brand{font-weight:700;letter-spacing:.01em}
+.brand span{color:var(--muted);font-weight:500}
+.top .sp{flex:1}
+.stat{font-size:13px;color:var(--muted)}
+.stat b{color:var(--ink);font-variant-numeric:tabular-nums}
+#tgl{border:1px solid var(--line);background:var(--panel2);border-radius:8px;padding:5px 11px;font-size:13px}
+#tgl:hover{border-color:var(--accent)}
+
+/* shell */
+.shell{display:grid;grid-template-columns:214px minmax(0,1fr) 302px;gap:20px;max-width:1380px;margin:0 auto;padding:20px 22px 70px;align-items:start}
+.side{position:sticky;top:72px;max-height:calc(100vh - 92px);overflow:auto;display:flex;flex-direction:column;gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow)}
+.card.pad{padding:16px 18px}
+.side h2{font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:10px}
+main{display:flex;flex-direction:column;gap:18px;min-width:0}
+
+/* trail */
+#trail,#evidence{list-style:none;margin:0;padding:0}
+#trail li{display:grid;grid-template-columns:22px 1fr;gap:8px;padding:7px 0;position:relative;color:var(--muted)}
+#trail li+li::before{content:"";position:absolute;left:10px;top:-9px;height:16px;width:2px;background:var(--line)}
+#trail .ic{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:12px;font-weight:700;background:var(--panel)}
+#trail .nm{font-weight:600;font-size:14px;line-height:1.25}
+#trail .sb{font-size:12px;font-family:var(--mono);color:var(--muted)}
+#trail li.cur{color:var(--ink)}
+#trail li.cur .ic{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+#trail li.pass .ic{border-color:var(--ok);background:var(--ok-soft);color:var(--ok)}
+#trail li.fail .ic{border-color:var(--bad);background:var(--bad-soft);color:var(--bad)}
+#trail li.pass,#trail li.fail{color:var(--ink)}
+#evidence li{font-size:13px;padding:7px 9px;border-radius:8px;margin-bottom:6px;border:1px solid var(--line);background:var(--panel2);line-height:1.4}
+#evidence li.pass{border-left:3px solid var(--ok)}
+#evidence li.fail{border-left:3px solid var(--bad)}
+#evidence li b{display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.empty{font-size:13px;color:var(--muted);margin:0}
+
+/* case file */
+.casefile{padding:22px 26px}
+.tags{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.tag{font-size:11.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;border:1px solid var(--line);background:var(--panel2);color:var(--muted);border-radius:999px;padding:2px 10px}
+.tag.hot{color:var(--warn);background:var(--warn-soft);border-color:transparent}
+.casefile h1{font-size:29px;letter-spacing:-.01em}
+.lede{font-size:16.5px;max-width:62ch}
+details.cf>summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--muted);margin-top:12px}
+.facts{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:14px 0 0;padding-top:14px;border-top:1px solid var(--line);font-size:14px}
+.facts dt{color:var(--muted);font-weight:600}
+.facts dd{margin:0}
+
+/* console */
+.console{padding:0;overflow:hidden}
+.c-head{padding:18px 22px 14px}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--accent)}
+.c-head h2{font-size:21px;margin:4px 0 2px}
+.c-head p{max-width:64ch;color:var(--ink)}
+.c-head .row{display:flex;align-items:center;gap:12px;margin-top:10px;flex-wrap:wrap}
+.ghost{border:1px solid var(--line);background:var(--panel2);border-radius:8px;padding:6px 12px;font-size:13.5px}
+.ghost:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
+.ghost:disabled{opacity:.65;cursor:default}
+.primary{border:0;background:var(--accent);color:var(--accent-ink);border-radius:8px;padding:8px 16px;font-weight:600}
+.primary:hover:not(:disabled){filter:brightness(1.08)}
+.primary:disabled{opacity:.5;cursor:default}
+.toolbox-h{padding:0 22px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.tools{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 22px 16px}
+.tool{display:flex;flex-direction:column;gap:1px;text-align:left;border:1px solid var(--line);background:var(--panel2);border-radius:9px;padding:8px 11px;min-width:0}
+.tool:hover{border-color:var(--accent);background:var(--accent-soft)}
+.tool .lbl{font-size:12.5px;font-weight:600}
+.tool code{background:none;border:0;padding:0;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;font-size:12px}
+.term{background:var(--term-bg);color:var(--term-ink);font-family:var(--mono);font-size:12.5px;line-height:1.5}
+.term-bar{display:flex;justify-content:space-between;padding:7px 16px;border-bottom:1px solid rgba(255,255,255,.08);color:var(--term-dim);font-size:11.5px}
+.term-bar b{color:var(--term-hl-ink);font-weight:600;letter-spacing:.04em}
+#term{height:272px;overflow:auto;padding:10px 16px;white-space:pre-wrap;overflow-wrap:anywhere}
+#term div{min-height:1.5em}
+#term .cmd{color:var(--term-prompt);margin-top:6px}
+#term .dim{color:var(--term-dim)}
+#term .hl{background:var(--term-hl);color:var(--term-hl-ink);margin:0 -16px;padding:0 16px}
+#term .new{animation:flash .7s ease-out}
+@keyframes flash{from{background:rgba(255,255,255,.12)}to{background:transparent}}
+.term form{display:flex;gap:8px;align-items:center;padding:8px 16px 11px;border-top:1px solid rgba(255,255,255,.08)}
+.term label{color:var(--term-prompt)}
+.term input{flex:1;background:transparent;border:0;color:var(--term-ink);font:inherit;outline:0;min-width:0}
+.term form:focus-within{box-shadow:inset 0 0 0 1px var(--accent)}
+.term input::placeholder{color:var(--term-dim)}
+#fb{color:var(--ink);padding:16px 22px 18px;border-top:1px solid var(--line);min-height:96px}
+#fb .k{display:inline-block;font-size:11.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;border-radius:999px;padding:2px 10px;margin-bottom:6px}
+#fb.ok .k{background:var(--ok-soft);color:var(--ok)}
+#fb.dead .k{background:var(--warn-soft);color:var(--warn)}
+#fb.info .k{background:var(--accent-soft);color:var(--accent)}
+#fb.bad .k{background:var(--bad-soft);color:var(--bad)}
+#fb ul{margin:.4em 0;padding-left:1.2em}
+#fb .next{margin-top:8px;padding:8px 12px;background:var(--accent-soft);border-radius:8px;font-size:14px}
+
+/* sections */
+.sec{padding:20px 24px}
+.sec h2{font-size:21px;margin-bottom:4px}
+.sec .sub{color:var(--muted);margin:0 0 14px}
+.opts{display:grid;gap:8px;margin:12px 0;border:0;padding:0}
+.opts legend{font-weight:600;margin-bottom:6px;padding:0}
+.opt{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);background:var(--panel2);border-radius:10px;padding:10px 13px;cursor:pointer}
+.opt:hover{border-color:var(--accent)}
+.opt:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+.opt input{margin-top:4px;accent-color:var(--accent)}
+.opt small{display:block;color:var(--muted)}
+.opts:disabled .opt{opacity:.6;cursor:default}
+.banner{padding:12px 16px;border-radius:10px;background:var(--ok-soft);color:var(--ok);font-weight:600;margin-bottom:14px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.box{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--panel2)}
+.box h3{font-size:13px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.box ol,.box ul{margin:0;padding-left:1.15em;font-size:14px}
+.box li{margin:3px 0}
+.dead{color:var(--warn)}.ok{color:var(--ok)}.bad{color:var(--bad)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.principle{border-left:4px solid var(--accent);background:var(--accent-soft);border-radius:0 10px 10px 0;padding:12px 16px;margin:14px 0;font-size:16px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chip{border:1px solid var(--line);background:var(--panel2);border-radius:8px;padding:4px 11px;font-family:var(--mono);font-size:13px}
+.chip[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+#dir-out{border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:var(--panel2);font-size:14px;min-height:92px}
+#dir-out b{font-size:15px}
+details.chk{border:1px solid var(--line);border-radius:10px;background:var(--panel2);margin-top:16px}
+details.chk>summary{cursor:pointer;padding:11px 16px;font-weight:600}
+details.chk>div{padding:4px 16px 16px}
+.q{margin-top:14px}
+.q p{font-weight:600;margin-bottom:6px}
+.q .qo{display:flex;flex-direction:column;gap:6px}
+.q button.o{text-align:left;border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:7px 11px}
+.q button.o:hover:not(:disabled){border-color:var(--accent)}
+.q button.o.pick{border-color:var(--accent);background:var(--accent-soft)}
+.q button.o.right{border-color:var(--ok);background:var(--ok-soft)}
+.q .ans{margin-top:8px;padding:10px 12px;border-radius:8px;background:var(--panel);border:1px solid var(--line);font-size:14px}
+
+/* notes */
+#notes{display:flex;flex-direction:column;gap:10px}
+.note{border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+.note summary{cursor:pointer;padding:10px 12px;font-weight:600;font-size:14px;list-style:none;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.note summary::-webkit-details-marker{display:none}
+.note summary small{font-weight:500;color:var(--muted);font-size:11.5px;white-space:nowrap}
+.note .body{padding:0 13px 12px;font-size:13.5px;line-height:1.52}
+.note .body p{margin:.4em 0}
+.note .body ul{margin:.3em 0;padding-left:1.1em}
+.note .body li{margin:2px 0}
+.note.new{animation:glow 1.4s ease-out}
+@keyframes glow{from{box-shadow:0 0 0 3px var(--accent)}to{box-shadow:0 0 0 0 transparent}}
+.locked{border:1px dashed var(--line);border-radius:10px;padding:9px 12px;font-size:13px;color:var(--muted)}
+.mini{width:100%;font-size:12.5px;margin:6px 0}
+.mini td,.mini th{padding:4px 6px}
+
+.spec{position:fixed;right:12px;bottom:12px;z-index:20;font-size:12px;padding:5px 12px;border-radius:999px;background:var(--panel);border:1px solid var(--line);color:var(--muted);text-decoration:none;box-shadow:var(--shadow)}
+.spec:hover{color:var(--accent);border-color:var(--accent)}
+[hidden]{display:none!important}
+@media(max-width:900px){.shell{grid-template-columns:1fr}.side{position:static;max-height:none}.grid2,.tools{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">PBL Studio <span>· case console</span></div>
+  <div class="sp"></div>
+  <div class="stat" aria-live="polite">Checks <b id="s-checks">0</b> · Dead ends <b id="s-dead">0</b></div>
+  <button id="tgl" type="button" aria-label="Toggle light or dark theme">Theme</button>
+</header>
+
+<div class="shell">
+  <aside class="side" aria-label="Investigation progress">
+    <section class="card pad" aria-labelledby="h-tr">
+      <h2 id="h-tr">Investigation trail</h2>
+      <ol id="trail"></ol>
+    </section>
+    <section class="card pad" aria-labelledby="h-ev">
+      <h2 id="h-ev">Evidence board</h2>
+      <ul id="evidence"></ul>
+      <p class="empty" id="ev-empty">Nothing yet. Each result you read gets pinned here.</p>
+    </section>
+  </aside>
+
+  <main>
+    <section class="card casefile" aria-labelledby="h1">
+      <div class="tags"><span class="tag">Case INC-5120</span><span class="tag hot">P2 · revenue-facing</span><span class="tag">Fri 28 Nov 2026 · 09:40 UTC</span></div>
+      <h1 id="h1">“The new price went live, but customers still see the old one.”</h1>
+      <p class="lede">Marketing changed the Pro plan from <b>$49</b> to <b>$39</b> at 08:00. The deploy succeeded, yet many customers still see $49. A hard refresh fixes it for some people and not others. You have a terminal and one question to answer: where is the old price coming from, and what do we change?</p>
+      <details class="cf" id="cf" open><summary>Case details</summary>
+      <dl class="facts">
+        <dt>Runbook says</dt><dd>Site <code>shop.example</code> on HTTPS; one origin at <code>203.0.113.7</code> behind a CDN. The price lives in the HTML of <code>/pricing</code>.</dd>
+        <dt>What changed</dt><dd>An 08:00 content deploy updated the price. No infra or config changes are admitted to.</dd>
+        <dt>Your job</dt><dd>Find <em>why</em> the old price is still being served, then name the fix — without just telling customers to refresh.</dd>
+        <dt>How this works</dt><dd>The problem comes first. Pick a check, read the result, and unlock only the concept the case needs next. The terminal is <b>simulated</b>, modelled on real <code>curl</code> output and HTTP headers.</dd>
+      </dl></details>
+    </section>
+
+    <section class="card console" id="console" aria-labelledby="c-title">
+      <div class="c-head">
+        <div class="eyebrow" id="c-eye"></div>
+        <h2 id="c-title"></h2>
+        <p id="c-ask"></p>
+        <div class="row">
+          <button class="ghost" id="c-unlock" type="button"></button>
+          <span class="empty" id="c-opt">Optional: the note also unlocks automatically once you have a result to read.</span>
+        </div>
+      </div>
+      <div id="toolwrap">
+        <div class="toolbox-h" id="tb-h">Choose your next check (or type it below)</div>
+        <div class="tools" id="tools" role="group" aria-labelledby="tb-h"></div>
+      </div>
+      <div class="term">
+        <div class="term-bar"><span>ops@jump-01 ~ </span><b>SIMULATED · illustrative output</b></div>
+        <div id="term" role="log" aria-label="Simulated terminal output"></div>
+        <form id="tf" autocomplete="off"><label for="ti">$</label><input id="ti" spellcheck="false" placeholder="type a command, or “help”"></form>
+      </div>
+      <div id="fb" class="info" aria-live="polite"></div>
+    </section>
+
+    <section class="card sec" id="dx" hidden aria-labelledby="h-dx">
+      <h2 id="h-dx">Assemble the diagnosis</h2>
+      <p class="sub">Use only what is on your evidence board. A diagnosis names the cause and the fix, and both must survive the evidence.</p>
+      <form id="f-cause">
+        <fieldset class="opts" id="cause-set"><legend>1. What is the root cause?</legend></fieldset>
+        <button class="primary" type="submit" id="b-cause">Submit root cause</button>
+      </form>
+      <form id="f-fix" hidden>
+        <fieldset class="opts" id="fix-set"><legend>2. What is the right fix?</legend></fieldset>
+        <button class="primary" type="submit" id="b-fix">Submit fix</button>
+      </form>
+      <div id="dx-fb" class="box" aria-live="polite" hidden style="margin-top:14px"></div>
+    </section>
+
+    <section class="card sec" id="debrief" hidden aria-labelledby="h-db">
+      <div class="banner" id="closed"></div>
+      <h2 id="h-db">Debrief: what you just did has a name</h2>
+      <p class="sub">Before reading on: look at your evidence board. You proved the content was right but the <em>caching policy</em> was wrong. Why did checking the origin matter before touching anything? Then compare.</p>
+      <div class="grid2">
+        <div class="box"><h3>Your case report</h3><ul id="report"></ul></div>
+        <div class="box"><h3>Your path</h3><ol id="path"></ol></div>
+      </div>
+      <div class="principle"><b>A response is a caching contract.</b> On the application layer, <code>Cache-Control</code> is a promise every cache between the origin and the user will keep: <b>who</b> may store a response (<code>public</code>/<code>private</code>/<code>no-store</code>), <b>how long</b> it stays fresh (<code>max-age</code>), and <b>whether</b> it must check back first (<code>no-cache</code>, <code>ETag</code>). Debug it by reading the headers on the real response — <code>Age</code> and <code>X-Cache</code> expose an intermediary — and fix it at the <em>origin</em>, where the instruction is written. Then purge whatever already obeyed the old one.</div>
+      <p>You induced this from one case: the body was correct everywhere, so the app deploy was fine; but the origin shipped <code>public, max-age=604800</code> with no validator, so a shared CDN was entitled to serve a week-old copy and had no way to revalidate. That is why “tell users to hard-refresh” was a dead end (it only clears a private browser cache, not the shared one) and why “restart the server” was blocked (a fix before a diagnosis, and it changes no header).</p>
+      <table>
+        <thead><tr><th>Move</th><th>Command</th><th>Healthy looks like</th><th>Stale looks like</th></tr></thead>
+        <tbody>
+          <tr><td>1 Observe</td><td><code>curl -s … | grep</code></td><td>The new value in the body</td><td>The old value is actually served</td></tr>
+          <tr><td>2 Read headers</td><td><code>curl -sI</code></td><td>Short <code>max-age</code> or <code>no-cache</code>, plus an <code>ETag</code></td><td>Long <code>max-age</code>, <code>public</code>, no validator</td></tr>
+          <tr><td>3 Find the cache</td><td><code>Age</code> / <code>X-Cache</code></td><td><code>Age: 0</code>, no <code>X-Cache</code> (origin answered)</td><td><code>Age &gt; 0</code>, <code>X-Cache: HIT</code> (a CDN answered)</td></tr>
+          <tr><td>4 Check origin</td><td><code>curl --resolve</code></td><td>Origin matches the intended content</td><td>Origin also ships the bad caching policy</td></tr>
+        </tbody>
+      </table>
+      <h3 style="margin-top:20px">Field reference: what does each <code>Cache-Control</code> directive do?</h3>
+      <div class="chips" id="chips" role="group" aria-label="Pick a directive"></div>
+      <div id="dir-out" aria-live="polite">Pick a directive to see what it means and when to reach for it.</div>
+      <details class="chk">
+        <summary>Check yourself (3 questions, answers revealed after you pick)</summary>
+        <div id="quiz"></div>
+      </details>
+      <p style="margin-top:16px"><button class="ghost" id="again" type="button">Open a fresh case</button></p>
+      <p class="empty">Simplifications: the case, hostnames, addresses (<code>203.0.113.0/24</code> is a documentation range), header values and terminal output are illustrative; real tools and CDNs vary in wording.</p>
+    </section>
+  </main>
+
+  <aside class="side" aria-label="Case notes">
+    <section aria-labelledby="h-n">
+      <h2 id="h-n">Case notes · just in time</h2>
+      <div id="notes"></div>
+    </section>
+  </aside>
+</div>
+
+<a class="spec" href="index.html">Layout 17 · PBL Studio · all layouts ↗</a>
+
+<script>
+(function(){
+'use strict';
+var $=function(s){return document.querySelector(s)};
+var reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+/* ---------- the simulated world: one consistent case ---------- */
+var C={
+  body:{t:'curl -s https://shop.example/pricing | grep -i price',lbl:'See what users are served',rung:0,
+    out:['        <span class="price" data-plan="pro">$49.00 / mo</span>','        <span class="price" data-plan="team">$99.00 / mo</span>']},
+  headers:{t:'curl -sI https://shop.example/pricing',lbl:'Read the response headers',rung:1,
+    about:'Reading cache headers only means something once you have confirmed the page is actually stale (step 1) — otherwise you are explaining a problem you have not shown exists.',
+    out:['HTTP/2 200','content-type: text/html; charset=utf-8','!!cache-control: public, max-age=604800','!!age: 48213','!!x-cache: HIT, HIT (edge-cdn/sfo)','vary: accept-encoding','content-length: 18244']},
+  origin:{t:'curl -sI --resolve shop.example:443:203.0.113.7 https://shop.example/pricing',lbl:'Go straight to the origin',rung:2,
+    about:'Going to the origin is step 3: first show that users are served stale content (step 1) and that a cache is involved (step 2), or you will not know what “correct” to compare against.',
+    out:['# bypassing the CDN — connecting straight to the origin 203.0.113.7','HTTP/2 200','content-type: text/html; charset=utf-8','!!cache-control: public, max-age=604800','age: 0','content-length: 18244','# body check: the origin returns $39.00 (the new price)']},
+  cond:{t:'curl -sI -H \'If-None-Match: "x"\' https://shop.example/pricing',lbl:'Try a conditional request',rung:3,
+    about:'Testing revalidation is the last step. Until you know the origin’s content is right and a cache is serving an old copy, a 200-vs-304 result has nothing to attach to.',
+    out:['HTTP/2 200','content-type: text/html; charset=utf-8','!!cache-control: public, max-age=604800','# no etag or last-modified in the response; the conditional request still returns 200, never 304']},
+  dns:{t:'dig +short shop.example',lbl:'Resolve the name',trap:true,dead:'info',
+    out:['203.0.113.7'],
+    msg:'<b>The name resolves to 203.0.113.7</b>, the right server — and you are already getting a 200 with a page body, so the name was never in doubt. Worth ruling out, but it cannot explain why the page is <em>stale</em>. Staleness lives in how the response may be cached, not in where the name points.'},
+  purge:{t:'curl -X PURGE https://shop.example/pricing',lbl:'Purge the CDN cache',trap:true,dead:'block',
+    out:['# simulator: not executed (no diagnosis yet)'],
+    msg:'A purge might make the symptom vanish for a moment, but if the origin keeps sending <code>max-age=604800</code>, the very next request re-caches the stale instruction and it returns. A fix before a diagnosis is a guess. Find <em>why</em> it is cacheable first.'},
+  restart:{t:'sudo systemctl restart shop-web',lbl:'Restart the web server',trap:true,dead:'block',
+    out:['# simulator: not executed (no diagnosis yet)'],
+    msg:'The content is already correct at the origin, so a restart changes nothing about the <code>Cache-Control</code> header it sends — and it destroys evidence (live connections, in-memory state). Diagnose, then fix.'}
+};
+var ORDER=['dns','body','headers','origin','purge','cond','restart'];
+
+var STEPS=[
+ {rung:'Observe',key:'body',short:'curl -s | grep',h:'What are users actually served?',
+  ask:'Marketing says the price changed at 08:00. Before blaming anyone, confirm the symptom: fetch the page the way a visitor would and look at the price in the body.',
+  ev:{s:'fail',t:'<b>Observe</b>Served page shows $49 — yesterday’s price. Staleness confirmed'},
+  read:'The body really does contain <b>$49</b>, yesterday’s price; the new price is $39. So this is not one confused user — the page being handed out is stale. Next question: is the <em>origin</em> wrong, or is something between you and it serving an old copy?'},
+ {rung:'Edge',key:'headers',short:'curl -sI',h:'Who is answering, and under what rules?',
+  ask:'A response carries headers that say whether it may be cached and for how long — and some reveal that a cache, not the origin, answered. Read them.',
+  ev:{s:'fail',t:'<b>Edge</b>public, max-age=604800; Age 48213; X-Cache: HIT — a CDN served a stored copy'},
+  read:'<b>age: 48213</b> (~13h) and <b>x-cache: HIT</b> mean a shared CDN cache answered, not the origin. It is allowed to: <code>cache-control: public, max-age=604800</code> tells any cache it may store and reuse the page for <b>7 days</b>. There is no <code>etag</code> or <code>last-modified</code>, so it has nothing to revalidate against either.'},
+ {rung:'Origin',key:'origin',short:'--resolve',h:'Is the origin itself up to date?',
+  ask:'The edge is stale — but that could be hiding a broken origin, or faithfully caching a correct one. Go straight to the origin, past the CDN, and compare.',
+  ev:{s:'pass',t:'<b>Origin</b>Origin returns the new $39 body — the application is healthy'},
+  read:'Straight to <code>203.0.113.7</code>, the origin returns <b>$39</b>, the new price, with <code>age: 0</code>. So the application is <b>fine</b>; the deploy worked. But the origin still sends the same <code>public, max-age=604800</code> with no validator. The content is correct — the <em>caching instruction</em> it ships is the problem, and the CDN is only obeying it.'},
+ {rung:'Revalidate',key:'cond',short:'If-None-Match',h:'Can a cache cheaply check freshness?',
+  ask:'A well-behaved cache can ask “is my copy still good?” with a conditional request and get a cheap 304. Test whether this server supports that at all.',
+  ev:{s:'fail',t:'<b>Revalidate</b>No ETag/Last-Modified; conditional request returns 200, not 304'},
+  read:'The origin issues no <code>ETag</code> or <code>Last-Modified</code>, and a request carrying <code>If-None-Match</code> still gets a full <b>200</b>, never a <b>304</b>. So caches cannot revalidate even if they wanted to — and with a 7-day <code>max-age</code> they will not try. That completes the picture: correct content, but a caching policy that guarantees staleness.'}
+];
+
+var NOTES=[
+ {t:'Anatomy of an HTTP response',step:'Step 1 · Observe',h:
+  '<p>Every HTTP response is a <b>status line</b> (<code>HTTP/2 200</code>), then <b>headers</b>, a blank line, then the <b>body</b>. The headers are metadata <em>about</em> the body: its type, its length, and how it may be cached.</p>'+
+  '<p><code>curl -s</code> prints the body quietly; <code>curl -sI</code> sends a <b>HEAD</b> request and prints only the headers. Piping the body through <code>grep</code> lets you confirm exactly what value was served.</p>'+
+  '<ul><li>New value in the body: the content is current.</li><li>Old value: the page really is stale — now find who is serving it.</li></ul>'},
+ {t:'HTTP caching: who may keep this, and for how long',step:'Step 2 · Edge',h:
+  '<p><b>Cache-Control</b> is how a response tells caches what they may do. The two axes:</p>'+
+  '<ul><li><b>Storability</b>: <code>public</code> (any cache, incl. shared CDNs), <code>private</code> (the user’s browser only), <code>no-store</code> (nobody).</li>'+
+  '<li><b>Freshness</b>: <code>max-age=N</code> — reuse for N seconds without asking; <code>no-cache</code> — may store but must revalidate every time.</li></ul>'+
+  '<p>Two response headers betray an intermediary: <b>Age</b> (seconds since the origin generated it — a non-zero Age means a cache answered) and the CDN-specific <b>X-Cache: HIT/MISS</b>.</p>'},
+ {t:'Shared vs private caches, and the CDN',step:'Step 3 · Origin',h:
+  '<p>A <b>private</b> cache is one user’s browser. A <b>shared</b> cache (a CDN or proxy) sits in front of the origin and answers many users from one stored copy. <code>public</code> is what lets a shared cache store the page.</p>'+
+  '<p>The origin’s headers are the <b>instruction every cache obeys</b>. To separate “the content is wrong” from “the caching is wrong”, bypass the edge and talk to the origin directly — <code>--resolve name:443:ADDR</code> pins the hostname to a specific IP.</p>'+
+  '<p>Fixing the content at the origin does nothing until caches re-fetch; and they will not re-fetch until the response they hold goes stale.</p>'},
+ {t:'Revalidation: ETag, If-None-Match, 304',step:'Step 4 · Revalidate',h:
+  '<p>A cache can check freshness cheaply with a <b>conditional request</b>. The origin tags a response with an <b>ETag</b> (a version fingerprint) or <b>Last-Modified</b> date. The client sends it back as <code>If-None-Match</code> / <code>If-Modified-Since</code>.</p>'+
+  '<ul><li>Unchanged → <b>304 Not Modified</b>: headers only, reuse your copy. Cheap.</li><li>Changed → <b>200</b> with the new body.</li></ul>'+
+  '<p><code>no-cache</code> forces this check on every reuse. With <b>no validator at all</b>, there is nothing to revalidate against, so a long <code>max-age</code> is the only thing deciding freshness — and it guarantees staleness.</p>'}
+];
+
+var CAUSES=[
+ {t:'DNS is pointing users at an old server',s:'Name',ok:false,why:'<code>dig</code> returned <code>203.0.113.7</code>, the runbook address, and the origin at that address serves the new $39 body. If the target were wrong, the origin check would have shown old content.'},
+ {t:'The application is down or returning errors',s:'Application',ok:false,why:'Every response was <b>200</b>, and the origin returned the correct new price. The app is healthy — this is not a server-side error.'},
+ {t:'The page is served public with a long max-age and no revalidation, so shared caches serve a stale copy',s:'Caching policy',ok:true,why:'<code>public, max-age=604800</code> + <code>Age 48213</code> + <code>X-Cache: HIT</code> + no <code>ETag</code> (conditional request → 200, not 304). The content is right; the caching instruction is wrong.'},
+ {t:'Users’ browsers have corrupt local caches',s:'Client',ok:false,why:'The stale copy comes from a <b>shared</b> CDN cache (<code>Age</code>, <code>X-Cache: HIT</code>), which is why it hits many users regardless of browser. A private browser cache would not explain that.'}
+];
+var FIXES=[
+ {t:'At the origin, send Cache-Control: no-cache with an ETag (or a short max-age), then purge the CDN',ok:true,why:'Fixes the instruction at its source: caches must now revalidate, so a changed price is picked up at once. Purging clears the week-old copies that already obeyed the old header.'},
+ {t:'Tell customers to hard-refresh or clear their cache',ok:false,why:'That only clears a <em>private</em> browser cache. The shared CDN copy keeps serving $49 to everyone else for up to 7 days. It is a workaround, not a fix.'},
+ {t:'Lower the DNS TTL so the change propagates faster',ok:false,why:'DNS is not involved — the name resolves correctly and the origin is reachable. TTL tuning helps planned IP migrations, not an over-cached page.'},
+ {t:'Restart the application server',ok:false,why:'The content is already correct at the origin; a restart changes no response header, so the CDN keeps serving the same stale copy under the same policy.'}
+];
+var DIR={
+ 'max-age=N':['Reuse for N seconds','freshness','A cache may serve the stored response for N seconds without asking. The most common cause of “it won’t update” — here, 604800 = 7 days.'],
+ 's-maxage=N':['Shared caches: reuse for N','freshness, shared only','Like max-age but only for shared caches (CDN/proxy), and it overrides max-age for them. Lets you cache hard at the edge but lightly in the browser.'],
+ 'public':['Any cache may store it','storability','Permits shared caches to store the response — even for some authenticated requests. This is what let the CDN keep /pricing.'],
+ 'private':['Only the browser may store it','storability','A shared cache (CDN/proxy) must not store it; only the end user’s own browser. Use for per-user pages.'],
+ 'no-cache':['Store, but revalidate every time','freshness','NOT “do not store”. The cache must check with the origin (a conditional request) before each reuse. The famous naming trap.'],
+ 'no-store':['Never store, anywhere','storability','For sensitive or always-dynamic responses. Disables caching entirely, at a performance cost.'],
+ 'must-revalidate':['Once stale, never serve stale','freshness','When the stored copy is stale, the cache must revalidate and must not serve it on error. Pairs with a validator.'],
+ 'immutable':['This URL never changes','freshness','Promises the body will never change (e.g. a content-hashed asset like app.9a1f.js), so clients skip revalidation entirely.'],
+ 'ETag':['A version fingerprint','revalidation','An opaque id for this version. Sent back as If-None-Match; an unchanged ETag yields a cheap 304. Its absence here is why nothing could revalidate.'],
+ 'Age':['Seconds since the origin made it','diagnosis','A header shared caches add. A non-zero Age means a cache — not the origin — answered you. The fastest tell that an intermediary is in play.']
+};
+var QUIZ=[
+ {q:'A response has <code>Cache-Control: no-cache</code>. What does it actually do?',o:[
+   ['Browsers must never store it.',0,'That is <code>no-store</code>. The name <code>no-cache</code> is a famous trap.'],
+   ['Caches may store it but must revalidate before each reuse.',1,'Correct: the client re-checks with <code>If-None-Match</code>; an unchanged ETag gives a cheap 304.'],
+   ['Caches may reuse it for a short fixed time.',0,'Reuse-for-a-time is <code>max-age=N</code>, not <code>no-cache</code>.']],
+  take:'no-cache = store but revalidate. no-store = never store.'},
+ {q:'You see <code>Age: 48213</code> and <code>X-Cache: HIT</code> on a response. What does that tell you?',o:[
+   ['The origin generated this response just now.',0,'A non-zero Age is the opposite: the origin would send Age 0, and X-Cache: HIT names an intermediary.'],
+   ['A shared cache (a CDN) answered with a stored copy about 13 hours old.',1,'Right — Age counts seconds since the origin made it, and HIT means the edge served it, not the origin.'],
+   ['The response was never cached.',0,'X-Cache: HIT is precisely a cache hit; Age confirms how old the stored copy is.']],
+  take:'Age > 0 or X-Cache: HIT means a cache answered, not the origin.'},
+ {q:'The origin serves the correct new body but with <code>public, max-age=604800</code> and no ETag. Where is the fix?',o:[
+   ['At the origin — change the caching headers, then purge the edge.',1,'Correct: the origin writes the instruction every cache obeys. Fix it there, then clear what already cached the old one.'],
+   ['At the CDN — it is misbehaving by caching the page.',0,'The CDN is obeying <code>public, max-age=604800</code> exactly as told. It is not misbehaving.'],
+   ['On the users’ side — their browsers cached it.',0,'The stale copy is in a shared cache (Age, X-Cache: HIT), not in individual browsers.']],
+  take:'Fix caching at the origin, because that is where the instruction is written.'}
+];
+
+/* ---------- state ---------- */
+var N=STEPS.length;
+var cur=0,checks=0,dead=0,wrong=0,phase='probe',trail=[],unlocked=STEPS.map(function(){return false});
+
+/* ---------- helpers ---------- */
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function line(txt,cls){var d=document.createElement('div');if(cls)d.className=cls;d.textContent=txt;$('#term').appendChild(d);return d}
+function emit(c){
+  c.out.forEach(function(l){var h=l.slice(0,2)==='!!';line(h?l.slice(2):l,h?'hl':(l.charAt(0)==='#'?'dim':''))});
+  $('#term').scrollTop=$('#term').scrollHeight;
+}
+function fb(kind,label,html){var f=$('#fb');f.className=kind;f.innerHTML='<span class="k">'+label+'</span>'+html}
+function counters(){$('#s-checks').textContent=checks;$('#s-dead').textContent=dead}
+
+/* ---------- render ---------- */
+function renderTrail(){
+  var h='';
+  STEPS.forEach(function(s,i){
+    var st=i<cur?s.ev.s:(i===cur&&cur<N?'cur':'lock');
+    var ic=st==='pass'?'✓':st==='fail'?'✗':st==='cur'?'●':'';
+    h+='<li class="'+st+'"><span class="ic" aria-hidden="true">'+ic+'</span><span><span class="nm">'+(i+1)+'. '+s.rung+'</span><br><span class="sb">'+s.short+'</span>'+
+       '<span class="sr"> '+(st==='pass'?'checked, healthy':st==='fail'?'checked, problem found':st==='cur'?'current':'not yet reached')+'</span></span></li>';
+  });
+  $('#trail').innerHTML=h;
+}
+function renderEvidence(){
+  $('#evidence').innerHTML=STEPS.slice(0,cur).map(function(s){return '<li class="'+s.ev.s+'">'+s.ev.t+'</li>'}).join('');
+  $('#ev-empty').hidden=cur>0;
+}
+function renderNotes(openIdx){
+  var h='';
+  NOTES.forEach(function(n,i){
+    if(unlocked[i]) h+='<details class="note'+(i===openIdx?' new':'')+'"'+(i===openIdx?' open':'')+'><summary>'+n.t+'<small>'+n.step+'</small></summary><div class="body">'+n.h+'</div></details>';
+    else h+='<div class="locked">Locked note · needed at step '+(i+1)+'</div>';
+  });
+  $('#notes').innerHTML=h;
+}
+function unlock(i){
+  if(unlocked[i]) return false;
+  unlocked[i]=true;renderNotes(i);renderStep();return true;
+}
+function renderStep(){
+  if(cur>=N){
+    $('#c-eye').textContent='Evidence gathered';
+    $('#c-title').textContent='You have enough to diagnose';
+    $('#c-ask').textContent='All four checks are done. The transcript below is your case file. Next: assemble the diagnosis.';
+    $('#c-unlock').hidden=true;$('#c-opt').hidden=true;$('#toolwrap').hidden=true;return;
+  }
+  var s=STEPS[cur];
+  $('#c-eye').textContent='Step '+(cur+1)+' of '+N+' · '+s.rung;
+  $('#c-title').textContent=s.h;
+  $('#c-ask').textContent=s.ask;
+  var b=$('#c-unlock');b.hidden=false;
+  b.disabled=unlocked[cur];
+  b.textContent=unlocked[cur]?'Note unlocked: '+NOTES[cur].t+' →':'I need the concept first: unlock “'+NOTES[cur].t+'”';
+}
+function renderTools(){
+  $('#tools').innerHTML=ORDER.map(function(k){return '<button type="button" class="tool" data-k="'+k+'" title="'+esc(C[k].t)+'"><span class="lbl">'+C[k].lbl+'</span><code>'+esc(C[k].t)+'</code></button>'}).join('');
+}
+
+/* ---------- running a check ---------- */
+function run(k){
+  var c=C[k];checks++;$('#cf').open=false;line('$ '+c.t,'cmd');
+  if(c.trap){
+    dead++;trail.push({t:c.t,k:'dead'});
+    emit(c);
+    if(c.dead==='info'){var i=Math.min(cur,N-1);fb('dead','Informative dead end',c.msg+' <div class="next">Still on step '+(i+1)+': '+STEPS[i].h+'</div>');}
+    else fb('dead','Blocked · a fix is not a check',c.msg);
+  }else if(c.rung<cur){
+    trail.push({t:c.t,k:'repeat'});emit(c);
+    fb('info','Already established','Same result as before. Re-running adds no new evidence unless something has changed.');
+  }else if(c.rung>cur){
+    dead++;trail.push({t:c.t,k:'dead'});
+    line('# not run: ahead of the evidence (see note below)','dim');
+    fb('dead','Dead end · you skipped a step',c.about+' <div class="next">The next step to do is <b>'+STEPS[cur].rung+'</b> (step '+(cur+1)+').</div>');
+  }else{
+    trail.push({t:c.t,k:'ok'});emit(c);
+    var s=STEPS[cur],i=cur;cur++;
+    var open=unlock(i);
+    fb('ok','Result · '+s.rung,s.read+(cur<N?'<div class="next">'+(open?'Concept note unlocked on the right. ':'')+'<b>Now on step '+(cur+1)+':</b> '+STEPS[cur].rung+'. '+STEPS[cur].h+'</div>':'<div class="next"><b>That is all four checks.</b> The diagnosis form is below.</div>'));
+    renderTrail();renderEvidence();
+    if(cur===N) startDx();
+  }
+  counters();$('#term').scrollTop=$('#term').scrollHeight;
+}
+function norm(s){return s.replace(/<\s*\/dev\/null|2>&1/g,'').replace(/\s+/g,' ').trim().toLowerCase()}
+var ALIAS={};
+Object.keys(C).forEach(function(k){ALIAS[norm(C[k].t)]=k});
+['dig shop.example','curl -si https://shop.example/pricing','curl -is https://shop.example/pricing',
+ 'curl -s https://shop.example/pricing','curl https://shop.example/pricing',
+ 'curl -ski https://shop.example/pricing','sudo systemctl restart shop-web','systemctl restart shop-web'
+].forEach(function(a){
+  var n=norm(a);ALIAS[n]=/^dig/.test(n)?'dns':/restart/.test(n)?'restart':/-s?i|-is/.test(n)?'headers':'body';
+});
+
+$('#tools').addEventListener('click',function(e){var b=e.target.closest('.tool');if(b) run(b.dataset.k)});
+$('#c-unlock').addEventListener('click',function(){if(cur<N&&unlock(cur)) fb('info','Concept unlocked','Read the note on the right, then choose your check. The note is only as useful as the result you apply it to.')});
+$('#tf').addEventListener('submit',function(e){
+  e.preventDefault();
+  var v=$('#ti').value.trim();if(!v) return;$('#ti').value='';
+  var n=norm(v);
+  if(n==='clear'){$('#term').innerHTML='';return}
+  if(n==='help'){line('$ help','cmd');ORDER.forEach(function(k){line('  '+C[k].t)});line('# simulated shell: only these commands exist','dim');return}
+  if(ALIAS[n]) run(ALIAS[n]);
+  else if(/^curl\b/.test(n)&&/--resolve/.test(n)&&/pricing/.test(n)) run('origin');
+  else if(/^curl\b/.test(n)&&/if-none-match|if-modified-since/.test(n)) run('cond');
+  else if(/^curl\b/.test(n)&&/-x\s*purge|purge/.test(n)) run('purge');
+  else{line('$ '+v,'cmd');line('# simulated shell: unknown command. Type “help” for the list.','dim');}
+});
+
+/* ---------- diagnosis ---------- */
+function radios(set,name,arr){
+  $(set).insertAdjacentHTML('beforeend',arr.map(function(o,i){return '<label class="opt"><input type="radio" name="'+name+'" value="'+i+'" required><span>'+o.t+(o.s?'<small>'+o.s+' rung</small>':'')+'</span></label>'}).join(''));
+}
+function startDx(){
+  phase='cause';$('#dx').hidden=false;
+  setTimeout(function(){$('#dx').scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'})},60);
+}
+function dxfb(ok,html){var f=$('#dx-fb');f.hidden=false;f.innerHTML='<b class="'+(ok?'ok':'bad')+'">'+(ok?'Correct. ':'Not supported by your evidence. ')+'</b>'+html}
+$('#f-cause').addEventListener('submit',function(e){
+  e.preventDefault();
+  var r=document.querySelector('input[name=cause]:checked');if(!r) return;
+  var o=CAUSES[+r.value];
+  if(o.ok){$('#cause-set').disabled=true;$('#b-cause').hidden=true;$('#f-fix').hidden=false;dxfb(true,o.why+' Now choose the fix.')}
+  else{wrong++;dxfb(false,o.why+' Look at your evidence board and try again.')}
+});
+$('#f-fix').addEventListener('submit',function(e){
+  e.preventDefault();
+  var r=document.querySelector('input[name=fix]:checked');if(!r) return;
+  var o=FIXES[+r.value];
+  if(o.ok){$('#fix-set').disabled=true;$('#b-fix').hidden=true;dxfb(true,o.why);closeCase()}
+  else{wrong++;dxfb(false,o.why)}
+});
+function closeCase(){
+  phase='done';
+  line('# after the fix (simulated):','dim');
+  line('$ curl -sI https://shop.example/pricing','cmd');
+  line('cache-control: no-cache','hl');line('etag: "p39-2026-11-28"','hl');line('age: 0','');
+  line('$ curl -s https://shop.example/pricing | grep -i price','cmd');line('        <span class="price" data-plan="pro">$39.00 / mo</span>','hl');
+  $('#term').scrollTop=$('#term').scrollHeight;
+  $('#closed').textContent='Case closed. The origin now sends no-cache with an ETag, the CDN was purged, and every request revalidates — $39 is served to all users.';
+  $('#report').innerHTML='<li><b>Symptom:</b> stale $49 price served to many users</li><li><b>Cause:</b> origin shipped public, max-age=604800 with no validator; a shared CDN served a week-old copy</li><li><b>Fix:</b> no-cache + ETag at the origin, then purge the CDN</li><li><b>Checks run:</b> '+checks+', of which <span class="dead">'+dead+' dead end'+(dead===1?'':'s')+'</span></li><li><b>Wrong diagnoses:</b> '+wrong+'</li>';
+  $('#path').innerHTML=trail.map(function(x){return '<li><code>'+esc(x.t.length>46?x.t.slice(0,44)+'…':x.t)+'</code> <span class="'+(x.k==='ok'?'ok':x.k==='dead'?'dead':'')+'">'+(x.k==='ok'?'evidence':x.k==='dead'?'dead end':'repeat')+'</span></li>'}).join('');
+  $('#debrief').hidden=false;
+  setTimeout(function(){$('#debrief').scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'})},60);
+}
+
+/* ---------- debrief widgets ---------- */
+$('#chips').innerHTML=Object.keys(DIR).map(function(c){return '<button type="button" class="chip" aria-pressed="false" data-c="'+c+'">'+c+'</button>'}).join('');
+$('#chips').addEventListener('click',function(e){
+  var b=e.target.closest('.chip');if(!b) return;
+  document.querySelectorAll('.chip').forEach(function(x){x.setAttribute('aria-pressed',x===b)});
+  var d=DIR[b.dataset.c];
+  $('#dir-out').innerHTML='<b>'+b.dataset.c+'</b> — '+d[0]+' <span class="empty">· '+d[1]+'</span><p>'+d[2]+'</p>';
+});
+$('#quiz').innerHTML=QUIZ.map(function(q,qi){
+  return '<div class="q" data-q="'+qi+'"><p>'+(qi+1)+'. '+q.q+'</p><div class="qo">'+q.o.map(function(o,oi){return '<button type="button" class="o" data-o="'+oi+'">'+o[0]+'</button>'}).join('')+'</div><div class="ans" hidden aria-live="polite"></div></div>';
+}).join('');
+$('#quiz').addEventListener('click',function(e){
+  var b=e.target.closest('button.o');if(!b||b.disabled) return;
+  var box=b.closest('.q'),q=QUIZ[+box.dataset.q],pick=q.o[+b.dataset.o],right=q.o.filter(function(o){return o[1]})[0];
+  box.querySelectorAll('button.o').forEach(function(x,i){x.disabled=true;if(q.o[i][1]) x.classList.add('right')});
+  b.classList.add('pick');
+  var a=box.querySelector('.ans');a.hidden=false;
+  a.innerHTML=(pick[1]?'<b class="ok">Correct.</b> ':'<b class="bad">Not quite.</b> ')+pick[2]+(pick[1]?'':' <br><b>Right answer:</b> '+right[2])+'<br><b>Takeaway:</b> '+q.take;
+});
+$('#again').addEventListener('click',function(){location.reload()});
+
+/* ---------- boot ---------- */
+radios('#cause-set','cause',CAUSES);radios('#fix-set','fix',FIXES);
+renderTools();renderTrail();renderEvidence();renderNotes(-1);renderStep();
+line('# simulated terminal. Type a command or press a button above.','dim');
+fb('info','Your move','Pick the check you think should come first. A wrong pick is not a penalty — it tells you something. Ask which fact everything else depends on: before explaining the staleness, prove it is real.');
+document.getElementById('tgl').onclick=function(){var d=document.documentElement,c=d.dataset.theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'),n=c==='dark'?'light':'dark';d.dataset.theme=n;try{localStorage.setItem('theme',n)}catch(e){}};
+})();
+</script>
+</body>
+</html>
