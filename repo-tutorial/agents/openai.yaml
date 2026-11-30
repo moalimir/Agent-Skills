@@ -1,0 +1,6 @@
+interface:
+  display_name: "Repo Tutorial"
+  short_description: "Interactive offline tutorial that teaches how a repository works"
+  default_prompt: "Use $repo-tutorial to create an interactive tutorial for this repository."
+policy:
+  allow_implicit_invocation: true

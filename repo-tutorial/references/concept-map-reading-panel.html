@@ -1,0 +1,465 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Web Automation &amp; Data Acquisition · Concept Map</title>
+<meta name="description" content="An explorable concept map of modern web automation: five execution paradigms, the anti-bot defense landscape, the six-layer evasion stack, production data engineering, and legal boundaries. Built-in light and dark themes.">
+<script>(function(){try{var q=location.search.match(/theme=(light|dark)/),t=q?q[1]:localStorage.getItem('wa-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}})()</script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<style>
+:root{color-scheme:light dark;--sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Helvetica,Arial,sans-serif;--mono:"SF Mono",ui-monospace,Menlo,Consolas,monospace;
+--bg:#fbf8fa;--surface:#ffffff;--ink:#241b21;--muted:#7a6b74;--line:#e8dfe4;--accent:#c2255c;--dot:#ddd0d8;--zone:#f4edf1;
+--para:#1971c2;--def:#c2255c;--ev:#6741d9;--pipe:#2b8a3e;--legal:#d9480f}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#150f13;--surface:#1f171c;--ink:#f3e9ee;--muted:#a592a0;--line:#33262d;--accent:#ff8fb1;--dot:#2c2026;--zone:#1b1318;--para:#74c0fc;--def:#ff8fb1;--ev:#b197fc;--pipe:#69db7c;--legal:#ffa94d}}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark;--bg:#150f13;--surface:#1f171c;--ink:#f3e9ee;--muted:#a592a0;--line:#33262d;--accent:#ff8fb1;--dot:#2c2026;--zone:#1b1318;--para:#74c0fc;--def:#ff8fb1;--ev:#b197fc;--pipe:#69db7c;--legal:#ffa94d}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--ink);font:15px/1.6 var(--sans);-webkit-font-smoothing:antialiased;display:flex;flex-direction:column}
+button,input{font:inherit;color:inherit}:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+code,pre{font-family:var(--mono)}code{font-size:.86em;background:color-mix(in srgb,var(--ink) 8%,transparent);padding:.1em .35em;border-radius:4px}
+.top{flex:none;height:56px;display:flex;align-items:center;gap:12px;padding:0 18px;border-bottom:1px solid var(--line);background:var(--bg)}
+.brand{font-weight:800;letter-spacing:-.02em;white-space:nowrap}.brand i{font-style:normal;color:var(--accent)}
+.brand b{font-weight:500;color:var(--muted)}
+.search{margin-left:6px;flex:0 1 220px;background:var(--surface);border:1px solid var(--line);border-radius:99px;padding:6px 14px;font-size:14px;min-width:0}
+.btn{background:var(--surface);border:1px solid var(--line);border-radius:99px;padding:7px 14px;font-weight:700;font-size:13px;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+.tour{margin-left:auto;background:var(--accent);color:var(--bg);border:0}.tour:hover{color:var(--bg);opacity:.9}
+.tgl{width:34px;height:34px;padding:0;border-radius:999px;flex:none}
+.chips{flex:none;display:flex;gap:8px;padding:10px 18px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none;align-items:center}
+.chips .lbl{font:700 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);flex:none}
+.chip{display:inline-flex;align-items:center;gap:7px;white-space:nowrap;background:var(--surface);border:1px solid var(--line);border-radius:99px;padding:4px 12px;font-size:13px;cursor:pointer;color:var(--muted)}
+.chip::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--c,var(--muted))}
+.chip[aria-pressed=true]{color:var(--ink);border-color:var(--c,var(--accent));background:color-mix(in srgb,var(--c,var(--accent)) 12%,var(--surface))}
+.work{flex:1;min-height:0;display:flex}
+.stage{position:relative;flex:1;min-width:0;background-image:radial-gradient(var(--dot) 1.2px,transparent 1.2px);background-size:26px 26px;cursor:grab;touch-action:none}.stage.drag{cursor:grabbing}
+svg{width:100%;height:100%;display:block;user-select:none}
+.zoom{position:absolute;left:14px;bottom:14px;display:grid;gap:6px}.zoom button{width:34px;height:34px;border-radius:8px;border:1px solid var(--line);background:var(--surface);cursor:pointer;font-size:17px}
+.hint{position:absolute;left:60px;bottom:20px;font:12px var(--mono);color:var(--muted);pointer-events:none}
+.zone rect{fill:var(--zone);stroke:var(--line);stroke-dasharray:6 6;stroke-width:1.2}.zone text{fill:var(--muted);font:700 11px var(--mono);letter-spacing:.09em;text-transform:uppercase}
+.edge{fill:none;stroke:var(--muted);stroke-opacity:.4;stroke-width:1.5;transition:stroke-opacity .2s,stroke .2s}
+.edge.hot{stroke:var(--accent);stroke-opacity:1;stroke-width:2.6}.dim{opacity:.16}
+.node{cursor:pointer}.node rect.b{fill:var(--surface);stroke:var(--c);stroke-width:1.7;transition:fill .2s,stroke-width .2s}.node .bar{fill:var(--c)}
+.node text{pointer-events:none}.node .l{font:700 14px var(--sans);fill:var(--ink)}.node .s{font:10.5px var(--mono);fill:var(--muted)}
+.node:hover rect.b{fill:color-mix(in srgb,var(--c) 10%,var(--surface))}
+.node.sel rect.b{fill:color-mix(in srgb,var(--c) 18%,var(--surface));stroke-width:3}
+.node:focus-visible rect.b{stroke:var(--accent);stroke-width:3}
+.drawer{flex:none;width:380px;border-left:1px solid var(--line);background:var(--surface);overflow:auto;padding:22px 22px 36px;display:flex;flex-direction:column;gap:14px}
+.tag{align-self:flex-start;font:700 11px var(--mono);letter-spacing:.09em;text-transform:uppercase;padding:3px 10px;border-radius:99px;color:var(--c);background:color-mix(in srgb,var(--c) 13%,transparent)}
+.drawer h2{font-size:1.65rem;letter-spacing:-.025em;line-height:1.12}.drawer p{color:color-mix(in srgb,var(--ink) 82%,var(--surface))}
+.lead{font-weight:650}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:13px;border-top:1px solid var(--line);padding-top:12px}
+.kv dt{color:var(--muted);font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.07em;padding-top:2px}.kv dd{margin:0}
+.links{display:flex;gap:6px;flex-wrap:wrap}.links button{border:1px solid var(--line);background:var(--bg);border-radius:99px;padding:2px 11px;font:12.5px var(--mono);cursor:pointer}.links button:hover{border-color:var(--accent);color:var(--accent)}
+pre{flex:none;background:color-mix(in srgb,var(--ink) 6%,var(--surface));border:1px solid var(--line);border-radius:8px;padding:11px 13px;font-size:12.5px;line-height:1.6;overflow:auto}
+.dd{align-self:flex-start;margin-top:2px;border:1px solid var(--c,var(--accent));color:var(--c,var(--accent));background:color-mix(in srgb,var(--c,var(--accent)) 8%,transparent);border-radius:99px;padding:8px 16px;font:700 13px var(--sans);cursor:pointer}.dd:hover{background:color-mix(in srgb,var(--c,var(--accent)) 16%,transparent)}
+details.check{border:1px solid var(--line);border-radius:10px;background:var(--bg);overflow:hidden}
+details.check>summary{cursor:pointer;list-style:none;padding:10px 14px;font:700 12.5px var(--sans);color:var(--ink);display:flex;align-items:center;gap:8px}
+details.check>summary::-webkit-details-marker{display:none}
+details.check>summary::before{content:"?";width:18px;height:18px;flex:none;border-radius:50%;background:var(--accent);color:var(--bg);font:700 12px var(--mono);display:grid;place-items:center}
+details.check[open]>summary{border-bottom:1px solid var(--line)}
+.qbody{padding:12px 14px 14px;display:flex;flex-direction:column;gap:9px}
+.qask{font-weight:600;line-height:1.5}
+.opt{text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:8px 11px;cursor:pointer;line-height:1.45;transition:border-color .15s,background .15s}
+.opt:hover{border-color:var(--accent)}
+.opt .why{display:none;margin-top:6px;font-size:12.5px;color:var(--muted);line-height:1.5}
+.opt.show .why{display:block}
+.opt.ok{border-color:var(--pipe);background:color-mix(in srgb,var(--pipe) 12%,var(--surface))}
+.opt.no{border-color:var(--def);background:color-mix(in srgb,var(--def) 9%,var(--surface))}
+.opt .mk{font-weight:800;margin-right:6px}.opt.ok .mk{color:var(--pipe)}.opt.no .mk{color:var(--def)}
+.take{display:none;border-left:3px solid var(--accent);padding:4px 0 4px 11px;font-size:13px;line-height:1.55}.take.show{display:block}
+.empty{color:var(--muted)}
+.mb{position:fixed;inset:0;z-index:200;display:none;align-items:center;justify-content:center;padding:clamp(16px,4vw,40px);background:color-mix(in srgb,var(--bg) 55%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}.mb.on{display:flex}
+.sheet{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:16px;max-width:780px;width:100%;max-height:88vh;overflow:hidden;display:flex;flex-direction:column;padding:0;box-shadow:0 30px 90px rgba(0,0,0,.45)}
+.sheet.full{max-width:none;width:min(1100px,96vw);height:92vh;max-height:92vh}
+#sheetbody{flex:1;overflow:auto;padding:30px clamp(22px,4vw,40px) 36px}
+.sheet h2{font-size:1.85rem;letter-spacing:-.025em;line-height:1.12;margin:12px 0 2px}.sheet .sub{color:var(--muted);font-weight:600;margin-bottom:10px}
+.sheet h3{font-size:1.02rem;margin:20px 0 4px;letter-spacing:-.01em}
+.sheet p{line-height:1.75;color:color-mix(in srgb,var(--ink) 86%,var(--surface))}.sheet p+p{margin-top:.8em}
+.sheet ul{margin:.5em 0 .2em;padding-left:20px;line-height:1.7}.sheet li{margin:.2em 0}
+.sheetctl{position:absolute;top:14px;right:16px;z-index:3;display:flex;gap:8px}
+.sheetctl button{width:34px;height:34px;border-radius:99px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-size:15px;line-height:1;color:var(--muted)}.sheetctl button:hover{border-color:var(--accent);color:var(--accent)}
+.fig{margin:16px 0;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:16px}
+.fig svg{display:block;width:100%;height:auto}
+.fig figcaption{margin-top:10px;font:12px var(--mono);color:var(--muted);text-align:center}
+.gotcha{margin-top:14px;border:1px solid var(--legal);background:color-mix(in srgb,var(--legal) 9%,var(--surface));border-radius:10px;padding:11px 14px;font-size:13.5px;line-height:1.6}
+.gotcha b{color:var(--legal)}
+.matrix{width:100%;border-collapse:collapse;margin-top:10px;font-size:12.5px}
+.matrix th,.matrix td{text-align:left;padding:6px 9px;border-bottom:1px solid var(--line);vertical-align:top}
+.matrix th{font:700 11px var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.nav{display:none;gap:8px;margin-top:auto;position:sticky;bottom:-36px;background:var(--surface);padding:10px 0 0}
+.tour-on .nav{display:flex}.nav button{flex:1;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:8px;cursor:pointer;font-weight:600}.nav .go{background:var(--accent);color:var(--bg);border-color:transparent}.nav span{align-self:center;font:12px var(--mono);color:var(--muted);white-space:nowrap}
+.spec{position:fixed;right:392px;bottom:12px;z-index:99;pointer-events:none;background:var(--surface);color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font:600 .7rem var(--mono)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<header class="top"><span class="brand"><i>◉</i> Web Automation <b>· concept map</b></span>
+<input class="search" id="q" type="search" placeholder="Find a concept…" aria-label="Find a concept">
+<button class="btn" id="review">✓ Mixed review</button>
+<button class="btn tour" id="tour">▶ Guided tour</button>
+<button class="btn tgl" id="tgl" aria-label="Toggle light and dark theme" title="Toggle theme">◐</button></header>
+<div class="chips" id="chips" role="group" aria-label="Filter by family"><span class="lbl">Families</span></div>
+<div class="work"><div class="stage" id="stage">
+<svg id="svg" viewBox="0 0 1400 640" role="group" aria-label="Concept map of modern web automation and data acquisition"><g id="zones"></g><g id="edges"></g><g id="nodes"></g></svg>
+<div class="zoom"><button id="zi" aria-label="Zoom in">+</button><button id="zo" aria-label="Zoom out">−</button><button id="zr" aria-label="Fit to screen">⤢</button></div>
+<div class="hint">drag to pan · scroll to zoom · click a node</div></div>
+<aside class="drawer" id="dr" aria-live="polite"></aside></div>
+<div class="mb" id="mb" role="dialog" aria-modal="true" aria-label="Detail"><div class="sheet" id="sheet"><div class="sheetctl"><button id="mexp" aria-label="Expand to full screen" title="Expand">⤢</button><button id="mx" aria-label="Close" title="Close">✕</button></div><div id="sheetbody"></div></div></div>
+<div class="spec">Desktop · light + dark · one file</div>
+<script>
+(function(){
+var $=function(s){return document.querySelector(s)},NS='http://www.w3.org/2000/svg',RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+$('#tgl').onclick=function(){var d=document.documentElement,c=d.dataset.theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'),n=c==='dark'?'light':'dark';d.dataset.theme=n;try{localStorage.setItem('wa-theme',n)}catch(e){}};
+
+var FAM={para:['Execution paradigm','--para'],def:['Defense','--def'],ev:['Evasion layer','--ev'],pipe:['Production & data','--pipe'],legal:['Legal & governance','--legal']};
+
+/* ---- NODES ---- */
+var N={
+/* PARADIGMS */
+p0:{l:'Cooperative access',s:'Paradigm 0',f:'para',x:55,y:70,
+ t:'Authorized, structured channels. Always evaluate these first.',
+ d:'Official APIs, feeds, bulk corpora and verified-crawler identity. Lowest maintenance overhead and lowest legal exposure — you build adversarial workarounds only after ruling these out.',
+ m:[['Speed','High (API limits)'],['Effort','Very low'],['Stealth','N/A — authorized'],['Fails on','Rate limits, partial coverage']],
+ c:'GET /.well-known/http-message-\n    signatures-directory\n# verified crawler identity (RFC 9421)'},
+pa:{l:'Protocol / TLS replay',s:'Paradigm A',f:'para',x:55,y:160,
+ t:'No browser. Talk straight to the backend. Fastest and cheapest.',
+ d:'Fetch server-rendered HTML or replay the JSON/GraphQL endpoints the page itself calls. Viable only when client-side JavaScript is not needed to produce the data.',
+ m:[['Speed','Extreme (100s–1000s req/s)'],['Effort','High (reverse-eng)'],['Stealth','Moderate–high'],['Fails on','JS/PoW challenges, signature rotation']],
+ c:'from curl_cffi import requests\nr=requests.get(url, impersonate="chrome131")'},
+pb:{l:'Browser runtime',s:'Paradigm B',f:'para',x:55,y:250,
+ t:'A full engine renders JS, clears challenges, drives the DOM.',
+ d:'Run a real browser so client-side JavaScript executes. Three stealth tiers trade stealth against cost, from patched drivers to a custom-compiled engine.',
+ m:[['Speed','Moderate (10–30 pg/min)'],['Cost','~80–300 MB RAM/tab'],['Stealth','High'],['Fails on','Behavioral ML, browser updates']],
+ c:'# Tier 2 default\nfrom patchright.sync_api import sync_playwright'},
+pc:{l:'Native mobile OS',s:'Paradigm C',f:'para',x:55,y:340,
+ t:'Automate the phone itself, bypassing web anti-bot SDKs.',
+ d:'Drive the mobile operating system on real devices or emulators through its accessibility tree, sidestepping browser-based detection entirely.',
+ m:[['Speed','Low (5–15 actions/min)'],['Cost','Very high (hardware/VMs)'],['Stealth','Very high'],['Fails on','UI redesigns, device attestation']],
+ c:'adb shell input tap 540 1200'},
+pd:{l:'AI / vision agents',s:'Paradigm D',f:'para',x:55,y:430,
+ t:'LLM reasoning replaces brittle CSS and XPath selectors.',
+ d:'An LLM plans actions over an accessibility tree, DOM snapshot or screenshot. Maximum flexibility against changing UIs, at the worst latency and token cost.',
+ m:[['Speed','Very low (~3s+/step)'],['Cost','High (LLM/vision tokens)'],['Stealth','High (human-like)'],['Fails on','Hallucination, token economics']],
+ c:'# ~30k–50k vision tokens / 10 steps'},
+/* DEFENSES — vendors */
+cf:{l:'Cloudflare',s:'WAF vendor',f:'def',x:320,y:70,
+ t:'Edge TLS scoring, Turnstile proof-of-work, AI Labyrinth tarpits.',
+ d:'Scores the TLS/JA4 handshake at the edge and issues a Turnstile proof-of-work challenge. Unauthorized crawlers can be lured into AI Labyrinth: mazes of AI-generated links.',
+ m:[['Cookies','cf_clearance, cf-ray'],['Core','JA4 scoring + Turnstile PoW']]},
+akamai:{l:'Akamai Bot Mgr',s:'WAF vendor',f:'def',x:320,y:160,
+ t:'JA4 TLS plus heavy client-side JS sensor telemetry.',
+ d:'Pairs edge JA4 TLS fingerprinting with a JavaScript sensor that encrypts mouse, keyboard and environment signals into cookie payloads for server-side scoring.',
+ m:[['Cookies','_abck, ak_bmsc'],['Core','JA4 + encrypted sensor telemetry']]},
+datadome:{l:'DataDome',s:'WAF vendor',f:'def',x:320,y:250,
+ t:'Sub-2 ms ML scoring across web, mobile, API and MCP.',
+ d:'Classifies each request in under two milliseconds with ML, across web pages, mobile SDKs, APIs and MCP endpoints. Tuned for real-time behavioral scoring and AI-agent spoofing.',
+ m:[['Headers','x-datadome, datadome'],['Core','Real-time ML behavioral scoring']]},
+human:{l:'HUMAN (PerimeterX)',s:'WAF vendor',f:'def',x:320,y:340,
+ t:'Deep JS environment integrity and continuous biometric scoring.',
+ d:'Runs deep JavaScript environment-integrity checks, verifies canvas/WebGL consistency, and scores behavior continuously as a biometric signal.',
+ m:[['Cookies','_px*'],['Core','Env integrity + canvas/WebGL']]},
+kasada:{l:'Kasada',s:'WAF vendor',f:'def',x:320,y:430,
+ t:'Cryptographic proof-of-work in obfuscated JS/Wasm.',
+ d:'Forces an aggressive cryptographic proof-of-work computed inside obfuscated JavaScript and WebAssembly, making high-volume automation computationally expensive.',
+ m:[['Headers','x-kpsdk'],['Core','PoW in obfuscated JS/Wasm']]},
+platform:{l:'Platform walls',s:'In-house',f:'def',x:320,y:520,
+ t:'Login gates, graph velocity caps, shadowbanning.',
+ d:'Large social platforms (X, LinkedIn, Meta, Medium) rely on login-gated APIs, account trust scores, action-velocity caps, shadowbanning and cross-account graph clustering.',
+ m:[['Signal','Account trust, graph velocity'],['Core','Login gates + behavioral graph']]},
+/* DEFENSES — classes */
+ja4:{l:'JA4+ suite',s:'Defense class',f:'def',x:500,y:110,
+ t:'Correlate TLS, HTTP, TCP and latency fingerprints at once.',
+ d:'Edge firewalls combine JA4 (TLS handshake), JA4H (HTTP header/cookie structure), JA4T (TCP options) and JA4L (network latency) to flag mismatches a single layer would miss.',
+ m:[['Layers','JA4 / JA4H / JA4T / JA4L'],['Beats','Chrome extension randomization']]},
+attest:{l:'Hardware attestation',s:'Defense class',f:'def',x:500,y:250,
+ t:'Hardware-backed trust proofs instead of bypassable heuristics.',
+ d:'High-value actions demand hardware-backed proofs: Apple Private Access Tokens, App Attest, Google Play Integrity, and WebAuthn / passkeys.',
+ m:[['Proofs','PAT, App Attest, Play Integrity'],['Target','High-value actions']]},
+datalayer:{l:'Data-layer defenses',s:'Defense class',f:'def',x:500,y:390,
+ t:'Degrade or monetize the data instead of blocking the request.',
+ d:'Rather than blocking, publishers remap font glyphs (legible on screen, scrambled in the DOM), watermark data with synthetic honeypot records to trace leaks, and meter access with HTTP 402 pay-per-crawl.',
+ m:[['Tactics','Glyph remap, watermark, HTTP 402'],['Blocks?','No — degrades/monetizes']]},
+/* EVASION STACK */
+e1:{l:'Network & IP',s:'Evasion L1',f:'ev',x:735,y:60,
+ t:'The IP you arrive on, and that it matches everything else.',
+ d:'From cheap datacenter IPs up through static-ISP, rotating-residential and 4G/5G mobile pools. Mobile carries the highest trust because blocking a carrier IP hurts real users. The IP geolocation must match the browser timezone, language and locale.',
+ m:[['Trust order','DC < ISP < residential < mobile'],['Rule','Geo-coherence']]},
+e2:{l:'Transport & protocol',s:'Evasion L2',f:'ev',x:735,y:150,
+ t:'Make the TCP, TLS and HTTP/2 handshakes look like a real browser.',
+ d:'Spoof the TCP/IP stack (JA4T), TLS cipher order (JA3/JA4, via BoringSSL), HTTP/2 framing, and client-hint header order. Because JA4 sorts extensions, Chrome randomization no longer breaks the fingerprint — authentic impersonation is mandatory.',
+ m:[['Fingerprints','JA4T, JA3/JA4, H2 frames'],['Tool','BoringSSL impersonation']]},
+e3:{l:'Browser fingerprint',s:'Evasion L3',f:'ev',x:735,y:240,
+ t:'A coherent device: canvas, WebGL, audio, fonts, no leaks.',
+ d:'Eliminate automation leaks such as Runtime.enable, and keep canvas, WebGL, AudioContext and system fonts internally consistent. Never build a Frankenstein fingerprint (macOS UA + Windows fonts + Linux WebGL).',
+ m:[['Entropy','Canvas, WebGL, audio, fonts'],['Rule','No Frankenstein profiles']]},
+e4:{l:'Behavioral telemetry',s:'Evasion L4',f:'ev',x:735,y:330,
+ t:'Human pointer physics, keystroke rhythm, honeypot avoidance.',
+ d:'Move the cursor along Bezier curves with acceleration and overshoot, randomize keystroke dwell and flight times (50–180 ms), and check computed CSS visibility before clicking a link to avoid invisible honeypots.',
+ m:[['Pointer','Bezier + jitter + overshoot'],['Keys','Dwell/flight 50–180 ms']]},
+e5:{l:'Challenge & harvest',s:'Evasion L5',f:'ev',x:735,y:420,
+ t:'Prevention beats solving. Clear once, then replay fast.',
+ d:'A coherent stack that never triggers a challenge is cheaper than any solver. The hybrid harvesting pattern: a stealth browser clears the challenge and extracts the clearance cookie, then a fast HTTP worker pool reuses that cookie, UA and sticky IP until the token expires.',
+ m:[['Principle','Prevention > solving'],['Pattern','Hybrid cookie handoff']],
+ c:'cf_clearance + exact UA + same sticky IP\n   → curl_cffi worker pool'},
+e6:{l:'Account & OpSec',s:'Evasion L6',f:'ev',x:735,y:510,
+ t:'Treat the logged-in session as the asset. Warm up, pace, back off.',
+ d:'Inject session cookies instead of automating login (the most scrutinized endpoint), warm new accounts up gradually, and replace cron with randomized circadian pacing and exponential backoff on HTTP 429.',
+ m:[['Auth','Cookie injection > login'],['Pacing','Circadian + 429 backoff']]},
+/* PRODUCTION */
+queue:{l:'Queue & frontier',s:'Production',f:'pipe',x:975,y:80,
+ t:'Decouple discovery from workers; dedupe aggressively.',
+ d:'Separate URL discovery from execution with Redis, RabbitMQ or Kafka and enforce per-domain concurrency caps. Canonicalize URLs, block crawl loops with Bloom filters, skip unchanged pages via ETag/If-Modified-Since, and catch near-duplicates with SimHash/MinHash.',
+ m:[['Bus','Redis / Kafka'],['Dedupe','Bloom + SimHash']]},
+router:{l:'Tiered router',s:'Production',f:'pipe',x:975,y:180,
+ t:'Default to the cheapest tier; escalate only on a block.',
+ d:'Send every job to the cheapest viable tier (feeds/APIs, or curl_cffi + datacenter proxy). Escalate to a stealth browser on residential, then to an engine-level browser on mobile proxy, only when you actually see a 403, 429 or challenge.',
+ m:[['Default','Tier 0 / Tier 1'],['Escalate on','403 / 429 / challenge']]},
+fetchonce:{l:'Fetch once, parse many',s:'Production',f:'pipe',x:975,y:280,
+ t:'Archive raw responses before you parse them.',
+ d:'Store the compressed raw response (HTML, JSON, WARC) in object storage before extraction. When markup changes, update the parser and reprocess the archive locally instead of re-spending proxy bandwidth and risking fresh blocks.',
+ m:[['Store','Raw HTML/JSON/WARC'],['Win','Reparse without re-fetch']]},
+schema:{l:'Schema validation',s:'Production',f:'pipe',x:975,y:380,
+ t:'A 200 OK can still be a soft block. Validate every record.',
+ d:'Validate each parsed record against Pydantic or JSON Schema. Anti-bot systems routinely return HTTP 200 with empty arrays, dummy data or login redirects. Also handle pagination drift (prefer cursors) and virtualized lists (capture while scrolling).',
+ m:[['Validate','Pydantic / JSON Schema'],['Catches','200-OK soft blocks']]},
+econ:{l:'Unit economics',s:'Production',f:'pipe',x:975,y:480,
+ t:'Measure cost per valid record, not cost per request.',
+ d:'Track block and schema-failure rates by proxy ASN, profile and domain, and run canary jobs to detect layout changes early. Retries, soft blocks and LLM tokens hide the real cost, so measure cost per validated record. Past ~10k protected pages/day, buying often beats building.',
+ m:[['Metric','Cost / valid record'],['Guard','Canaries + telemetry']]},
+/* GOVERNANCE */
+legal:{l:'Legal boundaries',s:'Governance',f:'legal',x:1225,y:90,
+ t:'Public vs authenticated data diverges sharply in law.',
+ d:'Legal exposure splits between publicly accessible pages and login-gated or contractually restricted data. Weigh Terms-of-Service contract law, the US CFAA, and EU text-and-data-mining opt-out under the DSM Copyright Directive and the AI Act.',
+ m:[['Frameworks','ToS, CFAA, EU TDM / AI Act'],['Pivot','Public vs authenticated']]},
+pii:{l:'PII redaction',s:'Governance',f:'legal',x:1225,y:200,
+ t:'Strip, mask or hash personal data at ingestion.',
+ d:'Filter emails, phone numbers, addresses and handles out of the pipeline before storage, unless you have an explicit legal basis under GDPR, CCPA or equivalent. Redaction belongs at ingestion, not as a later cleanup.',
+ m:[['When','At ingestion'],['Basis','GDPR / CCPA']]},
+polite:{l:'Politeness controls',s:'Governance',f:'legal',x:1225,y:310,
+ t:'Never degrade the origin server you depend on.',
+ d:'Enforce per-host concurrency caps, honor Retry-After headers, and throttle request velocity dynamically against the target response latency so your workload never harms availability for real users.',
+ m:[['Controls','Caps, Retry-After, dynamic throttle'],['Goal','No origin impact']]}
+};
+
+/* ---- EDGES ---- */
+var E=[
+['p0','pa'],['pa','pb'],['pb','pc'],['pb','pd'],
+['pb','cf'],['pb','datadome'],['pb','human'],['pa','akamai'],['pa','ja4'],['pc','attest'],
+['cf','e5'],['akamai','e2'],['datadome','e4'],['human','e3'],['kasada','e5'],['ja4','e2'],['attest','e6'],['platform','e6'],['datalayer','schema'],
+['e1','e2'],['e2','e3'],['e3','e4'],['e4','e5'],['e5','e6'],['e5','pa'],
+['queue','router'],['router','pa'],['router','pb'],['router','fetchonce'],['fetchonce','schema'],['schema','econ'],
+['legal','polite'],['legal','pb'],['pii','schema'],['polite','queue']];
+
+/* ---- DEEP DIVES (paragraphs separated by blank line; a line starting with ! becomes a gotcha; a line starting with # becomes a sub-heading; a line starting with = is rendered as raw HTML) ---- */
+var LONG={
+p0:"Before engineering any adversarial workaround, check whether the data is already offered to you. These channels cost the least to maintain and carry the least legal risk, and they rarely break.\n\n#Three kinds of cooperative access\nOfficial feeds and bulk corpora remove parsing fragility and anti-bot friction entirely: XML sitemaps, RSS/Atom feeds, REST or GraphQL APIs, webhooks, and public archives such as Common Crawl.\n\nCryptographic bot authentication (Web Bot Auth, RFC 9421) gives a crawler a verifiable identity using HTTP Message Signatures — the Signature-Agent, Signature-Input and Signature headers, validated against a /.well-known/http-message-signatures-directory JWKS endpoint. This replaces spoofable User-Agent strings and brittle IP allowlists.\n\nAgent-native interfaces are emerging too: WebMCP exposes structured tool calls to browser AI agents, and machine-readable directives such as llms.txt and robots.txt AI-agent policies offer schema-stable alternatives to scraping the DOM.\n\n!A cooperative source can still be incomplete. Confirm the feed or API actually covers the fields you need before committing — partial coverage is the usual reason teams fall back to scraping.",
+pa:"This paradigm skips the user interface and speaks directly to backend servers. It is the fastest and cheapest approach, and the right default whenever client-side JavaScript is not required to produce the data.\n\n#Four protocol techniques\nStatic HTML and embedded state: fetch a server-side-rendered page and parse the raw HTML or the hydration JSON embedded in it (Next.js __NEXT_DATA__, GraphQL state caches) with a fast parser such as lxml, Selectolax or Scrapling.\n\nInternal API and GraphQL replay: read the browser DevTools network log (Fetch/XHR), map the undocumented JSON or GraphQL endpoints, and replay those requests directly.\n\nStateful real-time transports: much modern data streams over WebSockets, Server-Sent Events or binary gRPC-Web rather than REST, which needs stateful connection pools, heartbeat handling and protobuf/frame decoding.\n\n#Why you cannot use plain requests\nStandard HTTP libraries (requests, httpx, aiohttp) expose a non-browser TLS handshake and are blocked instantly by edge WAFs. Production scrapers use clients compiled against BoringSSL or patched OpenSSL: curl_cffi (use v0.15.0+ to avoid a redirect-based SSRF bug), primp (lets you set the impersonated OS independently of the browser), and tls-client / CycleTLS in Go and Node.\n\n#Mobile API reverse engineering\nMobile endpoints often return cleaner payloads with looser limits. Intercept traffic through an MITM proxy (mitmproxy, Charles, HTTP Toolkit), bypass SSL pinning by hooking certificate checks with Frida or Objection, then decompile the APK/IPA (jadx, Ghidra) to replicate HMAC headers, protobuf schemas or anti-tamper tokens computed in native .so libraries or Wasm.\n\n!If the site hides the primary data behind a proof-of-work or JS challenge, raw replay fails. That is the signal to escalate to a browser, or to harvest a clearance cookie first (see Challenge & harvest).",
+pb:"Run a real browser engine so client-side JavaScript executes, challenges clear, and you can interact with the DOM. Stealth tooling falls into three tiers of increasing strength and cost.\n\n#Tier 1 — JS-patched drivers (legacy)\nStandard Playwright, Puppeteer and Selenium expose navigator.webdriver, missing APIs, and CDP leaks. Injection wrappers patch properties from inside page JS: playwright-stealth is still viable for mid-tier targets, but puppeteer-extra-plugin-stealth is largely unmaintained and easily caught by prototype and Object.defineProperty integrity checks.\n\n#Tier 2 — driver-patched (modern default)\nPatchright is a drop-in Playwright replacement that patches the driver itself rather than page JS, removing Runtime.enable and Console.enable leaks. Nodriver (and forks Zendriver, Pydoll) is the async successor to undetected-chromedriver, talking raw CDP to a real Chrome with no WebDriver. SeleniumBase UC Mode clears Cloudflare and interactive CAPTCHAs.\n\n#Tier 3 — engine-level anti-detect\nCamoufox is a custom-compiled Firefox fork that spoofs canvas, WebGL, audio, fonts and navigator at the binary level, and adds engine diversity against Chromium-centric ML models. Commercial anti-detect browsers (AdsPower, Multilogin, Dolphin{anty}) supply persistent fingerprinted profiles for multi-account work. Attaching to a real local profile (--user-data-dir) or an unpacked Manifest v3 extension inherits authentic cookies, cache and GPU rendering.\n\n#Architecture you must get right\nWebDriver BiDi vs CDP: Firefox deprecated CDP (129+) for the W3C BiDi standard; Chromium still maps BiDi over CDP, so BiDi improves cross-browser stability but does not hide Chromium's runtime telemetry. Full headless Chrome costs more CPU/RAM than the lighter chrome-headless-shell but matches real environments better. In a pool, reuse one browser process with isolated BrowserContext instances (separate cookies, storage, proxy) instead of spawning a process per task.\n\n!A browser clears JS challenges but does nothing for behavioral ML. A perfect fingerprint with robotic mouse movement is still caught at Layer 4.",
+pc:"Automate the mobile operating system directly, on physical devices or emulators, bypassing web anti-bot SDKs altogether. It is slow and hardware-heavy but very hard to detect.\n\n#How it works\nUI-tree frameworks — Appium, UIAutomator2 on Android, XCUITest on iOS — read the OS accessibility tree to find views and dispatch touch and text events. Direct ADB commands (adb shell input tap/swipe) or an on-device Accessibility Service can drive the phone with no USB host at all.\n\nDevice farms scale this: racks of real phones with 4G/5G SIMs, or containerized Android (Redroid, Genymotion) hardened with Magisk/Zygisk modules to pass Play Integrity checks.\n\n!Device attestation (Play Integrity, App Attest) is the real adversary here, not the UI. An emulator that fails attestation is useless no matter how well it drives the screen.",
+pd:"Replace brittle CSS and XPath selectors with LLM reasoning over a DOM snapshot, accessibility tree or screenshot. This handles changing and obfuscated interfaces, at the price of latency and token cost.\n\n#Three styles\nDOM / accessibility-tree agents (Browser-Use, Stagehand) feed a structured tree to the LLM to plan clicks and inputs. Stagehand pairs AI discovery with deterministic caching, so a repeated workflow runs without spending tokens every time.\n\nMCP-controlled stealth browsers wrap a hardened engine (Nodriver, Patchright) in a Model Context Protocol server, letting an agent drive it through structured tool calls.\n\nPure vision / computer-use agents (Skyvern, OS-level vision models) read screenshots, predict pixel coordinates and issue mouse and keyboard input. They cope with obfuscated DOMs and legacy UIs but burn 30k–50k vision tokens per ~10 steps.\n\n!Token economics, not detection, is the usual failure mode. Cache deterministic steps and reserve the LLM for genuine ambiguity, or a vision agent becomes the most expensive line in the budget.",
+cf:"Cloudflare sits in front of a large share of consumer sites. It scores the TLS/JA4 handshake at the edge before any application code runs, then issues a Turnstile proof-of-work challenge to anything it finds suspicious.\n\nClearing the challenge yields a cf_clearance cookie, tied to your IP and User-Agent, that admits you until it expires. AI Labyrinth is a newer tactic: unauthorized crawlers are fed tarpits of AI-generated maze links designed to waste their budget rather than block them outright.\n\n!cf_clearance is bound to the exact IP and UA that earned it. Hand it to a worker on a different IP or with a different UA and it is rejected immediately — this is why the hybrid-harvest handoff must preserve all three.",
+akamai:"Akamai Bot Manager combines edge JA4 TLS fingerprinting with a heavy client-side JavaScript sensor. The sensor collects mouse, keyboard and environment signals, encrypts them, and packs them into the _abck cookie for server-side scoring; ak_bmsc holds session state.\n\n!A valid-looking _abck still fails if the telemetry inside it is empty or robotic. Akamai is really a behavioral defense wearing a cookie, so it pulls you up to Layer 4, not just Layer 2.",
+datadome:"DataDome classifies each request with ML in under two milliseconds, and does so consistently across web pages, mobile SDKs, APIs and MCP endpoints. Its focus is real-time behavioral scoring and, increasingly, detecting spoofed AI agents.\n\n!Because the model scores behavior continuously, a single clean request is not enough — pacing, order and session history all feed the score. Sequential ID enumeration is an easy tell.",
+human:"HUMAN (formerly PerimeterX) runs deep JavaScript environment-integrity checks, verifies that canvas and WebGL output is internally consistent, and scores behavior continuously as a biometric signal. Its cookies are prefixed _px.\n\n!This defense punishes Frankenstein fingerprints hardest: any mismatch between the claimed device and the rendered canvas/WebGL output is exactly what the integrity check looks for.",
+kasada:"Kasada makes volume expensive rather than simply blocking it. It forces an aggressive cryptographic proof-of-work, computed inside heavily obfuscated JavaScript and WebAssembly, and tracks state in x-kpsdk headers. Each request costs real CPU time.\n\n!You cannot cheaply replay Kasada at raw HTTP speed, because the PoW must be recomputed. Either solve it in a real engine (or a self-hosted solver like Byparr) or harvest a token and spend it before it expires.",
+platform:"Large platforms — X, LinkedIn, Meta, Medium — defend with server-side behavioral graphs rather than edge WAFs. They gate APIs behind login, score account trust, cap action velocity, measure read-time-to-engagement ratios, shadowban quietly, and cluster suspicious accounts across the social graph.\n\n!Here the account is the fingerprint. One over-eager new account exposes the whole cluster, which is why warm-up and circadian pacing (Layer 6) matter more than any TLS trick.",
+ja4:"The JA4+ suite correlates several protocol layers at once, so spoofing one convincingly is no longer enough. JA4 fingerprints the TLS handshake, JA4H the HTTP header and cookie structure, JA4T the TCP stack options, and JA4L the light-distance — the network latency that flags when a claimed location, the proxy hops and the packet round-trip time disagree.\n\nCrucially, JA4 sorts TLS extensions alphabetically, so Chrome's extension randomization no longer changes the fingerprint. That is why authentic BoringSSL impersonation, not a hand-rolled TLS config, is mandatory.\n\n!JA4L catches geo-incoherence directly: a residential IP in Tokyo whose round-trip time matches a datacenter in Virginia is a contradiction no header can hide.",
+attest:"To escape the arms race of bypassable heuristics, platforms increasingly demand hardware-backed proof of a genuine device. Apple Private Access Tokens (Privacy Pass) and App Attest, Google Play Integrity, and WebAuthn / passkeys all anchor trust in a secure element rather than in JavaScript you can patch.\n\n!These are usually reserved for high-value actions (checkout, login, posting). Where attestation is required, no amount of fingerprint spoofing helps; you need a real, uncompromised device or an authorized channel.",
+datalayer:"Some publishers stop fighting the request and attack the data instead. Font glyph remapping ships a custom WOFF font that renders legible text on screen while the underlying Unicode code points are scrambled, so a raw DOM scrape yields gibberish. Honeypot watermarking injects unique synthetic records so leaked datasets can be traced back. Metered pay-per-crawl returns HTTP 402 and charges for access.\n\n!These defenses return HTTP 200 and look successful. Only rendering the font, or strict schema validation, reveals that the extracted text is scrambled or seeded — another reason to validate every record.",
+e1:"Every layer of your stack must describe the same real-world device, and it starts with the IP you arrive on. Datacenter proxies (AWS, Hetzner) are fast and cheap but instantly classified as non-consumer by ASN, so they suit only unprotected targets. Static-ISP proxies are datacenter machines holding IP blocks registered to consumer ISPs — the best balance of speed and trust for persistent logged-in sessions. Rotating residential proxies route through real home networks, the standard for high-volume anonymous scraping. 4G/5G mobile proxies share a carrier CGNAT pool with hundreds of real phones, so blocking one hurts real users — giving mobile IPs the highest trust for sensitive actions.\n\n#Geo-coherence\nThe proxy's geolocation must match the browser's Intl.DateTimeFormat timezone, the Accept-Language header and the locale. A German IP with a US timezone and en-US locale is a contradiction.\n\n!Rotating the IP mid-session breaks a logged-in session's coherence. Use a sticky residential or ISP IP for anything authenticated.",
+e2:"Edge firewalls read the handshakes beneath your application traffic. The TCP/IP stack exposes OS-level details (TTL, window size, MSS) that p0f and JA4T read — spoofing a Windows browser from a Linux kernel without matching these lowers your score. TLS fingerprinting (JA3/JA4) captures version, cipher suites, extensions and curves; because JA4 sorts extensions, authentic BoringSSL impersonation is required. Servers also inspect HTTP/2 SETTINGS and WINDOW_UPDATE frames, stream priority and pseudo-header order, and the strict browser-specific order of Sec-CH-UA client hints.\n\n!Pinning an outdated browser version is itself a reliable bot tell. Keep the impersonated version current, because real browsers update themselves.",
+e3:"The runtime must present one coherent device. First, eliminate automation leaks: anti-bot scripts detect Runtime.enable by passing a custom Error getter to console.log and checking whether DevTools serializes it — which is why driver-patched tools that avoid that CDP call matter. Then keep the high-entropy signals consistent: Canvas 2D, WebGL shaders, AudioContext and installed fonts together form a device hash.\n\n#Avoid Frankenstein fingerprints\nNever combine incompatible traits — a macOS User-Agent with Windows ClearType fonts, a Linux SwiftShader WebGL renderer and a mobile viewport. Use coherent, verified real-world device profiles end to end.\n\n!The individual values can each look plausible and still betray you in combination. Detectors score the joint distribution, not each field alone.",
+e4:"Once the device looks real, behavior has to as well. Move the cursor along randomized cubic Bezier curves with natural acceleration, deceleration, micro-jitter and slight target overshoot, not straight point-to-point jumps. Randomize keystroke dwell time (how long a key is held) and flight time (the gap between keys), typically 50–180 ms, with longer pauses between words.\n\n#Honeypot avoidance\nSimulate inertial scrolling, hover states and realistic dwell times. Before interacting with a link, check its computed CSS visibility (display:none, opacity:0, off-screen coordinates) to avoid invisible honeypot links and crawler tarpits that only a bot would follow.\n\n!Clicking an element a human could never see is one of the cleanest bot signals there is. Always test visibility against the computed style, not the raw HTML.",
+e5:"The cheapest challenge is the one you never trigger: a coherent stack beats any solver on both speed and cost. When a challenge is unavoidable, the industry-standard move is to harvest the result rather than solve it repeatedly.\n\n#The hybrid harvesting pattern\n1. Launch a stealth browser (Camoufox, Patchright, or a self-hosted solver such as Byparr) through a sticky proxy.\n2. Clear the initial Cloudflare, DataDome or Kasada challenge and extract the clearance cookies (cf_clearance, session tokens).\n3. Hand those cookies, the exact User-Agent and the same sticky proxy IP to a fast curl_cffi or primp worker pool, and fetch hundreds of pages at raw HTTP speed until the token expires.\n\n=<figure class=\"fig\"><svg viewBox=\"0 0 640 150\" role=\"img\" aria-label=\"Hybrid harvesting flow: a stealth browser clears the challenge, hands the clearance cookie, User-Agent and sticky IP to a fast HTTP worker pool.\"><g fill=\"none\" stroke=\"var(--ev)\" stroke-width=\"1.6\"><rect x=\"8\" y=\"38\" width=\"176\" height=\"74\" rx=\"12\" fill=\"color-mix(in srgb,var(--ev) 10%,var(--surface))\"/><rect x=\"456\" y=\"38\" width=\"176\" height=\"74\" rx=\"12\" fill=\"color-mix(in srgb,var(--ev) 10%,var(--surface))\"/></g><rect x=\"236\" y=\"50\" width=\"168\" height=\"50\" rx=\"25\" fill=\"var(--surface)\" stroke=\"var(--accent)\" stroke-width=\"1.6\" stroke-dasharray=\"5 4\"/><g font-family=\"var(--sans)\" text-anchor=\"middle\"><text x=\"96\" y=\"70\" font-size=\"14\" font-weight=\"700\" fill=\"var(--ink)\">Stealth browser</text><text x=\"96\" y=\"90\" font-size=\"11.5\" fill=\"var(--muted)\">clears the challenge</text><text x=\"320\" y=\"72\" font-size=\"12.5\" font-weight=\"700\" fill=\"var(--accent)\">cf_clearance</text><text x=\"320\" y=\"89\" font-size=\"10.5\" fill=\"var(--muted)\">+ exact UA + sticky IP</text><text x=\"544\" y=\"70\" font-size=\"14\" font-weight=\"700\" fill=\"var(--ink)\">curl_cffi pool</text><text x=\"544\" y=\"90\" font-size=\"11.5\" fill=\"var(--muted)\">raw HTTP speed</text></g><g stroke=\"var(--muted)\" stroke-width=\"1.6\" marker-end=\"url(#ah)\"><line x1=\"188\" y1=\"75\" x2=\"232\" y2=\"75\"/><line x1=\"408\" y1=\"75\" x2=\"452\" y2=\"75\"/></g><text x=\"544\" y=\"128\" font-size=\"10.5\" font-family=\"var(--mono)\" fill=\"var(--muted)\" text-anchor=\"middle\">loop until token expires</text><defs><marker id=\"ah\" markerWidth=\"8\" markerHeight=\"8\" refX=\"6\" refY=\"3\" orient=\"auto\"><path d=\"M0 0l6 3-6 3z\" fill=\"var(--muted)\"/></marker></defs></svg><figcaption>Hybrid harvesting: pay for a browser once to clear the challenge, then replay the clearance at HTTP speed.</figcaption></figure>\n\n!The handoff only works if the cookie, UA and IP stay identical. Change any one and the token is rejected, and you are back to launching a browser per page.",
+e6:"For authenticated work, the logged-in session is the asset, and it is protected by the strictest fraud checks. So avoid the login form: sign in manually once in a real browser, export the session cookies, and refresh them passively rather than automating the most-scrutinized endpoint on the site.\n\n#Warm-up and pacing\nRamp new accounts gradually over days — passive reading and scrolling first, then likes, follows and posts. Replace fixed cron schedules with randomized statistical distributions (Poisson or Gaussian jitter), enforce 7–8 hour daily idle windows aligned to the proxy timezone, randomize target order to avoid sequential ID enumeration, and apply exponential backoff on HTTP 429.\n\n!A brand-new account that immediately posts, follows and likes at machine speed is the textbook pattern platform graphs cluster on. Patience is a security control here.",
+queue:"Production systems fail as often from runaway state and cost as from WAF blocks, so structure the pipeline deliberately. Separate URL discovery (the frontier) from the execution workers using Redis, RabbitMQ or Kafka, which lets you enforce per-domain concurrency caps centrally.\n\n#Deduplication\nCanonicalize URLs and use Bloom filters to prevent crawl loops. Skip unchanged pages with conditional headers (ETag, If-Modified-Since). Detect duplicate listings and soft-error templates with locality-sensitive hashing (SimHash / MinHash).\n\n!Without canonicalization, trivial URL variants (tracking params, trailing slashes) explode the frontier and re-crawl the same page endlessly.",
+router:"Match execution cost to defense complexity automatically. Every job defaults to the cheapest viable tier — Tier 0 (feeds/APIs) or Tier 1 (curl_cffi/primp on a datacenter or ISP proxy). Only an HTTP 403, 429 or challenge response escalates a job to Tier 2 (Patchright/nodriver on residential) or Tier 3 (Camoufox on mobile proxy).\n\n!Escalating by default — running every job through a browser just in case — is the classic way to burn the proxy budget. Let the block decide, not fear of a block.",
+fetchonce:"Decouple acquisition from parsing. Archive the compressed raw response (HTML, JSON or a WARC file) to object storage before any extraction logic runs. When the site later changes its markup, you update the parser and reprocess the archived payloads locally — no re-spent proxy bandwidth, no fresh blocks, no lost historical data.\n\n!Parsing inline and discarding the raw response means every parser bug or markup change forces a full, expensive re-crawl. Store first, parse second.",
+schema:"A successful HTTP status is not a successful extraction. Validate every parsed record immediately against Pydantic or JSON Schema, because anti-bot systems routinely return HTTP 200 OK with empty arrays, deceptive dummy data, or a login redirect — soft blocks that only strict assertions catch.\n\n#Two extraction traps\nPagination drift: offset-based pagination skips or duplicates records when items are inserted mid-crawl, so prefer cursor-based pagination or overlapping fetch windows. Virtualized lists: modern SPAs unmount off-screen DOM nodes, so capture items incrementally while scrolling rather than taking one snapshot at the bottom.\n\n!Treat an empty-but-valid response as a possible block, not as 'no data'. A schema that asserts the expected shape turns a silent soft-block into a loud, catchable failure.",
+econ:"Observability and honest accounting keep a crawler alive. Track block and schema-failure rates segmented by proxy ASN, browser profile and target domain, and run lightweight canary jobs to detect layout or API changes before a full crawl fails silently.\n\n#Cost per valid record\nMeasure unit economics by cost per validated record, not cost per HTTP request — retries, soft blocks and LLM tokens hide the real cost. On metered proxies, selectively blocking heavy media (video, large images) cuts bandwidth sharply, though blocking scripts or stylesheets too aggressively can break rendering or trip anomaly checks.\n\n=<p>A useful model for the true cost:</p>\n=<div style=\"overflow:auto\">$$C_\\text{record}=\\frac{\\;G\\cdot p_G\\;+\\;T\\cdot p_T\\;+\\;p_\\text{compute}\\;}{N_\\text{valid}}$$</div>\n=<p style=\"font-size:13px;color:var(--muted)\">where <i>G</i> = proxy GB and <i>p<sub>G</sub></i> its price, <i>T</i> = LLM/vision tokens at price <i>p<sub>T</sub></i>, and <i>N</i><sub>valid</sub> = records that pass schema validation. Retries inflate <i>G</i> and <i>T</i> while leaving <i>N</i><sub>valid</sub> unchanged, so soft blocks quietly raise the true cost even when every request returns 200.</p>\n\n#Build vs buy\nOpen-source stealth patches decay continuously as browsers and WAFs evolve. For a small team acquiring 10,000+ protected pages/day against enterprise WAFs, a managed scraping API or remote stealth-browser infra often costs less than the engineering hours to maintain custom patches and proxy pools.\n\n!The cheapest-looking tier can be the most expensive per valid record once you count its retries and soft blocks. Always divide by what actually validated.",
+legal:"Compliance is an engineering constraint, not an afterthought. Legal exposure diverges sharply between publicly accessible pages and login-gated or contractually restricted data: crossing an authentication or Terms-of-Service boundary changes the legal character of the whole operation.\n\n#Frameworks to weigh\nTerms-of-Service contract law, the US Computer Fraud and Abuse Act (CFAA), and EU text-and-data-mining opt-out rules under the DSM Copyright Directive and the EU AI Act.\n\n!The same technical scrape can be lawful on public data and unlawful once it passes a login or violates an accepted ToS. The boundary, not the tooling, is what shifts your risk.",
+pii:"Build privacy into the pipeline. Strip, mask or hash personally identifiable information — emails, phone numbers, physical addresses, personal handles — before it reaches storage, unless you have an explicit legal basis under GDPR, CCPA or an equivalent regime.\n\n!Redaction belongs at ingestion. PII that is stored first and cleaned later has already created the exposure you were trying to avoid.",
+polite:"Operational politeness protects both the origin and you. Enforce strict per-host concurrency caps, honor Retry-After headers, and throttle request velocity dynamically against the target's response latency, so your automated load never degrades service for the site's real users.\n\n!A crawler that slows down as a target struggles is both courteous and self-preserving — hammering a straining origin is the fastest route to a hard block or legal complaint."};
+
+/* ---- CHECKPOINTS (collapsed; on select nodes) ---- */
+var QUIZ={
+p0:{ask:'A site publishes an XML sitemap and a documented public JSON API, but your team wires up a headless browser farm to scrape it. What is the main cost of skipping Paradigm 0?',
+ opts:[
+ {t:'You take on anti-bot friction, parsing fragility and maintenance you did not need.',ok:1,why:'The feed/API already gives clean, stable data with no WAF to fight. The browser farm adds cost and breakage for nothing.'},
+ {t:'The JSON API will be slower than rendering the page in a browser.',ok:0,why:'A direct API call is far faster than rendering a full browser — speed is an argument for the cooperative channel, not against it.'},
+ {t:'Public APIs cannot return the same fields that appear on the page.',ok:0,why:'Often the page is built from that very API; the structured endpoint usually carries the same or richer data.'}],
+ take:'Always start at the lowest-friction paradigm that satisfies the data requirement.'},
+pa:{ask:'Your httpx scraper gets blocked instantly on a site that serves the data in plain server-rendered HTML. What is the most likely cause, and the fix?',
+ opts:[
+ {t:'The TLS/JA4 handshake is non-browser; switch to curl_cffi with browser impersonation.',ok:1,why:'Standard libraries expose a non-browser TLS fingerprint that edge WAFs block before any content loads. A BoringSSL-impersonating client fixes it without a browser.'},
+ {t:'The HTML needs JavaScript to render; you must use a full browser.',ok:0,why:'The data is already in the server-rendered HTML, so no JS execution is needed — the block is at the handshake, not the render.'},
+ {t:'Your IP is datacenter; only a residential proxy can ever work.',ok:0,why:'A proxy may help eventually, but an instant block on the first request points at the TLS fingerprint. Fix the cheapest incoherent layer first.'}],
+ take:'A non-browser TLS fingerprint is the classic reason plain HTTP libraries fail; impersonation, not a browser, is the first fix.'},
+pb:{ask:'You run Patchright with a flawless TLS and canvas fingerprint, yet a DataDome-protected site still blocks you after a few actions. Where is the leak?',
+ opts:[
+ {t:'Behavioral telemetry (Layer 4) — robotic mouse and keystroke timing.',ok:1,why:'A perfect device fingerprint says nothing about how you move. DataDome scores behavior continuously, so straight-line cursors and fixed delays betray you.'},
+ {t:'The TLS fingerprint must still be wrong.',ok:0,why:'You already made it coherent, and the block comes after several actions, not on the first request — that points at behavior, not the handshake.'},
+ {t:'Patchright cannot clear DataDome at all.',ok:0,why:'It can clear the initial challenge; the failure here is sustained behavioral scoring, a different layer.'}],
+ take:'Clearing JS challenges does nothing for behavioral ML. Device coherence and human-like behavior are separate layers.'},
+e3:{ask:'Which configuration is a Frankenstein fingerprint that a defense like HUMAN will flag?',
+ opts:[
+ {t:'macOS User-Agent + Windows ClearType fonts + Linux SwiftShader WebGL.',ok:1,why:'Each trait implies a different OS. The integrity check scores the combination, and these cannot coexist on one real device.'},
+ {t:'A real macOS profile: macOS UA, macOS fonts, Apple GPU WebGL renderer.',ok:0,why:'Every signal describes the same device. That coherence is exactly the goal.'},
+ {t:'A real Android profile: Android UA, mobile viewport, Adreno GPU renderer.',ok:0,why:'Consistent mobile device throughout — coherent, not Frankenstein.'}],
+ take:'Detectors score the joint distribution of signals. Any one field can look fine while the combination is impossible.'},
+e5:{ask:'In the hybrid harvesting pattern, you clear a Cloudflare challenge in Camoufox, then hand cf_clearance to a curl_cffi worker pool — but every worker is rejected. What did you most likely break?',
+ opts:[
+ {t:'The workers used a different IP or User-Agent than the browser that earned the cookie.',ok:1,why:'cf_clearance is bound to the exact IP and UA. The handoff must preserve the cookie, the UA and the same sticky proxy IP together.'},
+ {t:'curl_cffi cannot send cookies.',ok:0,why:'It sends cookies fine; the token is being rejected for binding mismatch, not a transport limitation.'},
+ {t:'Clearance cookies can only ever be used inside a browser.',ok:0,why:'Reusing them at raw HTTP speed is the entire point of the pattern — provided IP and UA match.'}],
+ take:'The clearance cookie, the User-Agent and the sticky IP are one unit. Change any one and the token dies.'},
+schema:{ask:'A crawl returns HTTP 200 OK, but the "results" array is empty on pages you know have listings. What should the pipeline conclude?',
+ opts:[
+ {t:'Treat it as a likely soft block and fail the record against the schema.',ok:1,why:'Anti-bot systems return 200 with empty arrays, dummy data or login redirects. Strict schema validation turns that silent soft-block into a catchable failure.'},
+ {t:'Record "zero listings" and move on — 200 means success.',ok:0,why:'Status 200 says the HTTP request succeeded, not that extraction did. Trusting it silently corrupts your dataset.'},
+ {t:'Retry forever on the same tier until the array fills.',ok:0,why:'Blind retries on the blocked tier waste budget; validate, flag, and escalate the router instead.'}],
+ take:'A 200 OK can still be a soft block. Validate the shape of every record, not just the status code.'}};
+
+/* ---- MIXED REVIEW ---- */
+var REVIEW=[
+{ask:'You must acquire 10,000 product pages/day from a Cloudflare-protected store where the data is in the server-rendered HTML. What is the most cost-effective architecture?',
+ opts:[
+ {t:'Harvest a cf_clearance cookie once with a stealth browser, then replay with a curl_cffi pool on the same IP/UA until it expires.',ok:1,why:'Hybrid harvesting: pay for a browser only to clear the challenge, then fetch at raw HTTP speed. Matches the E-commerce + Cloudflare row of the stack matrix.'},
+ {t:'Run all 10,000 pages through a full Camoufox browser on mobile proxies.',ok:0,why:'Engine-level browsers on mobile proxies are the most expensive tier — overkill for a TLS-gate-plus-PoW target, and far too slow at this volume.'},
+ {t:'Use plain httpx on datacenter IPs.',ok:0,why:'Cloudflare blocks the non-browser TLS handshake instantly, and the PoW challenge is never cleared.'}],
+ take:'Match execution cost to defense complexity; clear once, replay fast.'},
+{ask:'Which signal does JA4L (light-distance) specifically expose?',
+ opts:[
+ {t:'A proxy whose claimed geolocation is contradicted by the packet round-trip time.',ok:1,why:'JA4L measures network latency to flag mismatches between claimed location, proxy hops and actual round-trip time — pure geo-incoherence.'},
+ {t:'The order of TLS cipher suites in the handshake.',ok:0,why:'That is JA4 (the TLS handshake fingerprint), not JA4L.'},
+ {t:'The structure of HTTP headers and cookies.',ok:0,why:'That is JA4H.'}],
+ take:'The JA4+ suite correlates TLS, HTTP, TCP and latency; coherence must hold across all of them.'},
+{ask:'For a low-volume authenticated workflow on a platform like LinkedIn, which practice matters most?',
+ opts:[
+ {t:'Inject exported session cookies and pace activity on a warmed-up account with circadian jitter.',ok:1,why:'The account is the fingerprint. Avoid the heavily-scrutinized login form, warm the account up, and pace it like a human.'},
+ {t:'Rotate a fresh residential IP on every single request.',ok:0,why:'Rotating mid-session breaks a logged-in session and looks nothing like a real user on one device.'},
+ {t:'Automate the login form at high speed to refresh tokens often.',ok:0,why:'Login endpoints face the strictest fraud scrutiny; hammering them is the opposite of the right move.'}],
+ take:'For authenticated automation, operational security and pacing beat any single-request trick.'},
+{ask:'Your tiered router sends every job straight to a stealth browser on residential proxies "to be safe." What is wrong?',
+ opts:[
+ {t:'It burns the proxy and compute budget; escalate only on a 403/429/challenge.',ok:1,why:'Default to the cheapest viable tier and let an actual block trigger escalation. Escalating by default is a top cause of runaway cost.'},
+ {t:'Nothing — maximum stealth is always correct.',ok:0,why:'Maximum stealth on every job maximizes cost per valid record; most jobs never needed it.'},
+ {t:'Residential proxies are less trusted than datacenter ones.',ok:0,why:'Residential is more trusted than datacenter; the problem is cost, not trust.'}],
+ take:'Default cheap, escalate on evidence of a block — not on fear of one.'},
+{ask:'Why archive raw responses to object storage before parsing ("fetch once, parse many")?',
+ opts:[
+ {t:'When markup changes, you reparse the archive locally instead of re-fetching through proxies.',ok:1,why:'Decoupling acquisition from parsing saves bandwidth, avoids fresh blocks, and preserves historical data when a parser bug surfaces.'},
+ {t:'Raw HTML compresses better than parsed JSON.',ok:0,why:'Storage efficiency is incidental; the real win is reprocessing without re-spending proxy budget.'},
+ {t:'It lets you skip schema validation.',ok:0,why:'You still validate every record; archiving is orthogonal to validation.'}],
+ take:'Store first, parse second — your pipeline survives inevitable target changes.'}];
+
+/* ---------- render engine ---------- */
+var NW=150,NH=52,svg=$('#svg'),gE=$('#edges'),gN=$('#nodes'),gZ=$('#zones');
+function el(t,a,p){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);(p||gN).appendChild(e);return e}
+/* zones */
+[[40,30,185,560,'Execution paradigms'],[300,30,375,560,'Defense landscape'],[720,30,180,560,'Six-layer evasion stack'],[958,30,205,520,'Production & data'],[1205,30,180,360,'Legal & governance']].forEach(function(z){var g=el('g',{class:'zone'},gZ);el('rect',{x:z[0],y:z[1],width:z[2],height:z[3],rx:16},g);el('text',{x:z[0]+14,y:z[1]+22},g).textContent=z[4]});
+/* edges */
+var edgeEls=[];
+E.forEach(function(e){var a=N[e[0]],b=N[e[1]];if(!a||!b)return;var x1=a.x+NW,y1=a.y+NH/2,x2=b.x,y2=b.y+NH/2;if(b.x<a.x){x1=a.x;x2=b.x+NW}var mx=(x1+x2)/2,p=el('path',{class:'edge',d:'M'+x1+' '+y1+' C '+mx+' '+y1+' '+mx+' '+y2+' '+x2+' '+y2},gE);edgeEls.push([e,p])});
+/* nodes */
+Object.keys(N).forEach(function(id){var n=N[id];n.long=LONG[id];n.q=QUIZ[id];var g=el('g',{class:'node',tabindex:0,role:'button','data-id':id,'aria-label':n.l+' — '+n.s});g.style.setProperty('--c','var('+FAM[n.f][1]+')');
+ el('rect',{class:'b',x:n.x,y:n.y,width:NW,height:NH,rx:10},g);el('rect',{class:'bar',x:n.x,y:n.y,width:6,height:NH,rx:3},g);
+ el('text',{class:'l',x:n.x+20,y:n.y+22},g).textContent=n.l;el('text',{class:'s',x:n.x+20,y:n.y+40},g).textContent=n.s;n.g=g});
+
+/* chips */
+var active=null,chips=$('#chips');
+Object.keys(FAM).forEach(function(k){var b=document.createElement('button');b.className='chip';b.textContent=FAM[k][0];b.style.setProperty('--c','var('+FAM[k][1]+')');b.setAttribute('aria-pressed','false');b.onclick=function(){active=active===k?null:k;[].forEach.call(chips.querySelectorAll('.chip'),function(c){c.setAttribute('aria-pressed',c===b&&active===k)});paint()};chips.appendChild(b)});
+
+/* selection + highlight (direct neighbours only) */
+var sel=null;
+function nbrs(id){var o={};E.forEach(function(e){if(e[0]===id)o[e[1]]=1;if(e[1]===id)o[e[0]]=1});return o}
+function rel(id){var u=[],b=[];E.forEach(function(e){if(e[0]===id)u.push(e[1]);if(e[1]===id)b.push(e[0])});return{uses:u,by:b}}
+function paint(){var nb=sel?nbrs(sel):null;
+ Object.keys(N).forEach(function(id){var n=N[id],g=n.g,d=false;if(active&&n.f!==active)d=true;if(sel&&id!==sel&&!(nb&&nb[id]))d=true;g.classList.toggle('sel',id===sel);g.classList.toggle('dim',d)});
+ edgeEls.forEach(function(x){var e=x[0],hot=sel&&(e[0]===sel||e[1]===sel);var dim=(active&&N[e[0]].f!==active&&N[e[1]].f!==active)||(sel&&!hot);x[1].classList.toggle('hot',!!hot);x[1].classList.toggle('dim',!!dim)})}
+
+/* drawer card */
+function esc(s){return s.replace(/</g,'&lt;')}
+function card(id){var dr=$('#dr');
+ if(!id){dr.innerHTML='<p class="empty"><b>Start anywhere.</b> Click a node to see what it is, what it connects to, and the trade-offs. The map runs left to right: you escalate through <b>paradigms</b> only as far as the <b>defenses</b> force you, hold coherence across the <b>evasion stack</b>, and wrap it in a <b>production</b> pipeline and <b>legal</b> limits.<br><br>Press <b>Guided tour</b> to follow the escalation ladder, or <b>Mixed review</b> to test yourself.</p>';return}
+ var n=N[id],r=rel(id),btn=function(a){return a.length?a.map(function(x){return'<button data-go="'+x+'">'+N[x].l+'</button>'}).join(''):'<span class="empty">—</span>'};
+ dr.style.setProperty('--c','var('+FAM[n.f][1]+')');
+ var html='<span class="tag">'+FAM[n.f][0]+'</span><h2>'+n.l+'</h2><p class="lead">'+n.t+'</p><p>'+n.d+'</p>';
+ html+='<dl class="kv">';(n.m||[]).forEach(function(kv){html+='<dt>'+kv[0]+'</dt><dd>'+kv[1]+'</dd>'});
+ html+='<dt>Connects to</dt><dd class="links">'+btn(r.uses)+'</dd><dt>Reached by</dt><dd class="links">'+btn(r.by)+'</dd></dl>';
+ if(n.c)html+='<pre>'+esc(n.c)+'</pre>';
+ if(n.long)html+='<button class="dd" data-deep="'+id+'">Deep dive →</button>';
+ if(n.q)html+=quizHTML(n.q,id);
+ html+='<div class="nav"><button id="pv">← Prev</button><span id="stp"></span><button class="go" id="nx">Next →</button></div>';
+ dr.innerHTML=html;
+ if(n.q)wireQuiz(dr.querySelector('.check'),n.q);
+ if(tourI>=0)tourNav()}
+
+function quizHTML(q,id){var h='<details class="check"><summary>Check yourself</summary><div class="qbody"><p class="qask">'+q.ask+'</p>';
+ q.opts.forEach(function(o,i){h+='<button class="opt" data-ok="'+(o.ok?1:0)+'"><span class="mk"></span><span class="ot">'+o.t+'</span><span class="why">'+o.why+'</span></button>'});
+ h+='<div class="take">Takeaway: '+q.take+'</div></div></details>';return h}
+function wireQuiz(root,q){if(!root)return;var done=false,opts=root.querySelectorAll('.opt'),take=root.querySelector('.take');
+ opts.forEach(function(b){b.addEventListener('click',function(){if(done)return;done=true;opts.forEach(function(o){var ok=o.getAttribute('data-ok')==='1';o.classList.add('show');o.classList.add(ok?'ok':'no');o.querySelector('.mk').textContent=ok?'✓':'✗'});take.classList.add('show')})})}
+
+$('#dr').addEventListener('click',function(e){var b=e.target.closest('[data-go]');if(b){pick(b.dataset.go,true);return}var d=e.target.closest('[data-deep]');if(d)openDeep(d.dataset.deep)});
+
+/* deep dive sheet */
+function blocks(txt,fam){return txt.split('\n\n').map(function(t){
+ var head='';
+ if(t[0]==='#'){var nl=t.indexOf('\n');if(nl<0)return'<h3>'+esc(t.slice(1))+'</h3>';head='<h3>'+esc(t.slice(1,nl))+'</h3>';t=t.slice(nl+1)}
+ var body;
+ if(t[0]==='=')body=t.split('\n').map(function(l){return l[0]==='='?l.slice(1):l}).join('');
+ else if(t[0]==='!')body='<div class="gotcha"><b>Gotcha.</b> '+esc(t.slice(1))+'</div>';
+ else if(/^\d\.\s/.test(t)){var items=t.split(/\n(?=\d\.\s)/).map(function(li){return'<li>'+esc(li.replace(/^\d\.\s*/,''))+'</li>'}).join('');body='<ul>'+items+'</ul>'}
+ else body='<p>'+esc(t)+'</p>';
+ return head+body}).join('')}
+function openDeep(id){var n=N[id],mb=$('#mb');if(!n.long)return;mb.style.setProperty('--c','var('+FAM[n.f][1]+')');
+ $('#sheetbody').innerHTML='<span class="tag">'+FAM[n.f][0]+' · '+n.s+'</span><h2>'+n.l+'</h2><p class="sub">'+n.t+'</p>'+blocks(n.long,n.f);
+ mb.classList.add('on');$('#sheetbody').scrollTop=0;renderMath($('#sheetbody'));$('#mx').focus()}
+function setFull(on){$('#sheet').classList.toggle('full',on);$('#mexp').textContent=on?'⤡':'⤢';$('#mexp').title=on?'Shrink':'Expand'}
+$('#mexp').onclick=function(){setFull(!$('#sheet').classList.contains('full'))};
+function closeDeep(){$('#mb').classList.remove('on');setFull(false)}
+$('#mx').onclick=closeDeep;$('#mb').addEventListener('click',function(e){if(e.target===this)closeDeep()});
+addEventListener('keydown',function(e){if(e.key==='Escape')closeDeep()});
+
+/* mixed review */
+$('#review').onclick=function(){var mb=$('#mb');mb.style.setProperty('--c','var(--accent)');
+ var h='<span class="tag">Mixed review</span><h2>Put the whole stack together</h2><p class="sub">Five scenarios that cross paradigms, defenses, evasion and production. Commit to an answer to reveal the reasoning.</p>';
+ REVIEW.forEach(function(q,i){h+='<div style="margin-top:18px"><details class="check" open><summary>Question '+(i+1)+'</summary><div class="qbody"><p class="qask">'+q.ask+'</p>';
+ q.opts.forEach(function(o){h+='<button class="opt" data-ok="'+(o.ok?1:0)+'"><span class="mk"></span><span class="ot">'+o.t+'</span><span class="why">'+o.why+'</span></button>'});
+ h+='<div class="take">Takeaway: '+q.take+'</div></div></details></div>'});
+ $('#sheetbody').innerHTML=h;mb.classList.add('on');$('#sheetbody').scrollTop=0;
+ $('#sheetbody').querySelectorAll('.check').forEach(function(c,i){wireQuiz(c,REVIEW[i])});$('#mx').focus()};
+
+function renderMath(scope){if(window.renderMathInElement)try{renderMathInElement(scope,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})}catch(e){}}
+
+/* select */
+function pick(id,fly){sel=id;paint();card(id);if(fly)center(id);try{history.replaceState(null,'','#'+id)}catch(e){}}
+gN.addEventListener('click',function(e){var g=e.target.closest('.node');if(g){endTourQuiet();pick(g.dataset.id)}});
+gN.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){var g=e.target.closest('.node');if(g){e.preventDefault();endTourQuiet();pick(g.dataset.id)}}});
+
+/* view: pan / zoom via viewBox */
+var V={x:0,y:0,w:1400,h:640},stage=$('#stage');
+function apply(){svg.setAttribute('viewBox',V.x+' '+V.y+' '+V.w+' '+V.h)}
+function fit(){var r=stage.getBoundingClientRect(),a=r.width/Math.max(r.height,1),w=1420,h=620;if(w/h<a){w=h*a}else{h=w/a}V={x:710-w/2,y:310-h/2,w:w,h:h};apply()}
+function zoom(f,cx,cy){var r=stage.getBoundingClientRect();cx=cx==null?r.width/2:cx;cy=cy==null?r.height/2:cy;var px=V.x+cx/r.width*V.w,py=V.y+cy/r.height*V.h,w=Math.min(2600,Math.max(320,V.w*f)),k=w/V.w;V.x=px-(px-V.x)*k;V.y=py-(py-V.y)*k;V.w=w;V.h*=k;apply()}
+function tween(t){if(RM){V=t;apply();return}var s=Object.assign({},V),t0=performance.now();(function f(n){var k=Math.min(1,(n-t0)/450),e=1-Math.pow(1-k,3);V={x:s.x+(t.x-s.x)*e,y:s.y+(t.y-s.y)*e,w:s.w+(t.w-s.w)*e,h:s.h+(t.h-s.h)*e};apply();if(k<1)requestAnimationFrame(f)})(t0)}
+function center(id){var n=N[id],r=stage.getBoundingClientRect(),a=r.width/Math.max(r.height,1),w=Math.max(720,480*a),h=w/a,cx=n.x+NW/2,cy=n.y+NH/2;tween({x:cx-w*0.42,y:cy-h/2,w:w,h:h})}
+$('#zi').onclick=function(){zoom(.8)};$('#zo').onclick=function(){zoom(1.25)};$('#zr').onclick=function(){var s=V;fit();var t=V;V=s;tween(t)};
+stage.addEventListener('wheel',function(e){e.preventDefault();var r=stage.getBoundingClientRect();zoom(e.deltaY>0?1.1:.9,e.clientX-r.left,e.clientY-r.top)},{passive:false});
+var drag=null;stage.addEventListener('pointerdown',function(e){if(e.target.closest('.node,.zoom'))return;drag={x:e.clientX,y:e.clientY,vx:V.x,vy:V.y};stage.setPointerCapture(e.pointerId);stage.classList.add('drag')});
+stage.addEventListener('pointermove',function(e){if(!drag)return;var r=stage.getBoundingClientRect();V.x=drag.vx-(e.clientX-drag.x)/r.width*V.w;V.y=drag.vy-(e.clientY-drag.y)/r.height*V.h;apply()});
+['pointerup','pointercancel'].forEach(function(t){stage.addEventListener(t,function(){drag=null;stage.classList.remove('drag')})});
+
+/* guided tour — the escalation + coherence story */
+var TOUR=['p0','pa','pb','cf','ja4','e2','e3','e5','router','econ'],tourI=-1;
+function tourNav(){var s=$('#stp');if(!s)return;s.textContent=(tourI+1)+' / '+TOUR.length;var pv=$('#pv'),nx=$('#nx');pv.disabled=tourI===0;nx.textContent=tourI===TOUR.length-1?'Finish':'Next →';pv.onclick=function(){tourGo(tourI-1)};nx.onclick=function(){tourI===TOUR.length-1?tourEnd():tourGo(tourI+1)}}
+function tourGo(i){tourI=i;document.body.classList.add('tour-on');$('#tour').textContent='■ End tour';pick(TOUR[i],true)}
+function tourEnd(){tourI=-1;document.body.classList.remove('tour-on');$('#tour').textContent='▶ Guided tour';sel=null;paint();card(null);fit()}
+function endTourQuiet(){tourI=-1;document.body.classList.remove('tour-on');$('#tour').textContent='▶ Guided tour'}
+$('#tour').onclick=function(){tourI>=0?tourEnd():tourGo(0)};
+
+/* search */
+$('#q').addEventListener('input',function(e){var v=e.target.value.trim().toLowerCase();if(!v)return;var id=Object.keys(N).filter(function(k){return N[k].l.toLowerCase().indexOf(v)>-1||N[k].s.toLowerCase().indexOf(v)>-1})[0];if(id){endTourQuiet();pick(id,true)}});
+addEventListener('resize',function(){if(tourI<0&&!sel)fit()});
+fit();card(null);paint();var h=location.hash.slice(1);if(N[h])setTimeout(function(){pick(h,true)},0);
+})();
+</script></body></html>
